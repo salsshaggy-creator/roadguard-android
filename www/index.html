@@ -339,6 +339,37 @@ header::after{content:'';position:absolute;left:-8%;right:-8%;bottom:-9px;height
 .lmcar{width:44px;height:44px;margin:-22px 0 0 -22px;transition:transform .4s linear}
 .lmhz{font-size:22px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}
 .leaflet-container .leaflet-control-attribution{background:rgba(8,22,54,.7);color:#9fb0cc;font-size:10px}.leaflet-control-attribution a{color:#c9d6ee}
+
+/* ---------- directions ---------- */
+.lmsearch{position:absolute;z-index:600;left:10px;right:64px;top:10px}
+.lmsearch input{width:100%;box-sizing:border-box;padding:12px 14px 12px 40px;border-radius:14px;border:1px solid rgba(140,190,255,.4);background:rgba(8,22,54,.93) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23F5B301' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") 12px 50%/20px no-repeat;color:#fff;font-size:16px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.lmsearch input::placeholder{color:#9fb0cc}
+#lmSug{margin-top:6px;background:rgba(8,22,54,.97);border:1px solid rgba(140,190,255,.3);border-radius:14px;overflow:hidden;display:none;max-height:260px;overflow-y:auto}
+#lmSug button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.07);padding:11px 14px;color:#fff;font-size:15px}
+#lmSug button small{display:block;color:#9fb0cc;font-size:12px;margin-top:2px}
+.lmnav{position:absolute;z-index:600;left:10px;right:64px;top:10px;display:none;gap:12px;align-items:center;background:linear-gradient(180deg,#0f5132,#0a3d26);border:1px solid rgba(46,224,122,.6);border-radius:16px;padding:10px 12px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.lmnav .ar{flex:none;width:46px;height:46px;transition:transform .3s}
+.lmnav .d{font-family:var(--cond);font-weight:800;font-size:26px;line-height:1}
+.lmnav .t{font-size:14.5px;line-height:1.25;color:#e6fff0}
+.lmeta{position:absolute;z-index:600;left:10px;right:10px;bottom:22px;display:none;gap:10px;align-items:center;background:rgba(8,22,54,.95);border:1px solid rgba(140,190,255,.35);border-radius:16px;padding:10px 12px}
+.lmeta .e{flex:1;min-width:0}.lmeta .e b{font-family:var(--cond);font-size:22px;color:#2EE07A}.lmeta .e span{color:#c9d6ee;font-size:14px}
+.lmeta button{width:auto;padding:10px 16px;font-size:16px}
+.lmap.nav{height:clamp(400px,64vh,640px)}
+.lmap.full,.lmap.full.nav{height:auto}
+.lmap.full{background:#0a1a3f}.lmap.v3d{background:linear-gradient(180deg,#0a1a3f,#0d2350)}
+.lmap.nav .lmhud,.lmap.full.nav .lmhud{display:flex;flex-direction:column;left:auto;right:10px;bottom:auto;top:96px;gap:8px}
+.lmap.full.nav .lmhud{top:calc(96px + env(safe-area-inset-top))}
+.lmap.nav .lmhud .hs{min-width:74px;padding:6px 10px}.lmap.nav .lmhud .hs b{font-size:34px}.lmap.nav .lmhud .hl{width:64px;height:64px;font-size:26px;border-width:8px}
+.lmap.full .lmeta{bottom:calc(20px + env(safe-area-inset-bottom))}
+.lmap.full .lmsearch,.lmap.full .lmnav{top:calc(12px + env(safe-area-inset-top))}
+
+/* ---------- 3D driving view (while navigating) ---------- */
+.lmap{perspective:760px;perspective-origin:50% 30%}
+.lmap.v3d #liveMap{inset:auto;left:-45%;top:-55%;width:190%;height:190%;transform-origin:50% 50%;transition:transform .9s ease-out;border-radius:0}
+.lmap.v3d .lmfog{display:block}
+.lmfog{display:none;position:absolute;left:0;right:0;top:0;height:42%;z-index:450;pointer-events:none;background:linear-gradient(180deg,#0a1a3f 0%,rgba(10,26,63,.85) 30%,rgba(10,26,63,0) 100%)}
+.lmcar{transition:transform .6s linear}
+.lmap.v3d .lmcar{width:58px;height:58px;margin:-29px 0 0 -29px}
 </style>
 </head>
 <body>
@@ -435,10 +466,14 @@ header::after{content:'';position:absolute;left:-8%;right:-8%;bottom:-9px;height
       <div class="mini num"><span><b id="sDist">0.0</b>km</span><span><b id="sMax">0</b>max km/h</span><span><b id="sFlags">0</b>flags</span></div>
     </div>
 
-    <div class="card noprint lmap" id="liveCard" style="display:none"><div id="liveMap" aria-label="Live map"></div>
+    <div class="card noprint lmap" id="liveCard" style="display:none"><div id="liveMap" aria-label="Live map"></div><div class="lmfog"></div>
       <button class="lmbtn" id="lmFull" aria-label="Full-screen map"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       <button class="lmbtn" id="lmCenter" aria-label="Follow my car"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5B301" stroke-width="2.4"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2" fill="#F5B301"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
-      <div class="lmhud"><div class="hs"><b id="lmSpd">0</b><span class="small">km/h</span></div><div class="hl unknown" id="lmLim">?</div></div></div>
+      <div class="lmhud"><div class="hs"><b id="lmSpd">0</b><span class="small">km/h</span></div><div class="hl unknown" id="lmLim">?</div></div>
+      <div class="lmsearch" id="lmSearch"><input id="lmQ" type="search" placeholder="Where to? e.g. Madina" autocomplete="off" enterkeyhint="search" aria-label="Search a destination"><div id="lmSug"></div></div>
+      <div class="lmnav" id="lmNav"><svg class="ar" id="lmArrow" viewBox="0 0 48 48"><path d="M24 6 L36 20 H28 V42 H20 V20 H12 Z" fill="#fff"/></svg><div style="min-width:0"><div class="d" id="lmNavD">—</div><div class="t" id="lmNavT"></div></div></div>
+      <div class="lmeta" id="lmEta"><div class="e"><b id="lmEtaT">–</b> <span id="lmEtaD"></span><div class="small" id="lmEtaTo" style="color:#9fb0cc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div></div><button class="btn btn-go" id="lmGo">Start</button><button class="btn btn-ghost" id="lmEnd">✕ End</button></div></div>
+
     <a class="card noprint" id="apkCard" href="https://raw.githubusercontent.com/salsshaggy-creator/roadguard-android/apk/RoadGuardGH.apk" download="RoadGuardGH.apk" type="application/vnd.android.package-archive" style="display:none;text-decoration:none;color:inherit;align-items:center;gap:14px;border-color:rgba(46,224,122,.55)">
       <svg width="40" height="40" viewBox="0 0 24 24" fill="#3DDC84" style="flex:none"><path d="M17.6 9.48l1.84-3.18a.38.38 0 0 0-.66-.38l-1.86 3.22A11.4 11.4 0 0 0 12 8.2a11.4 11.4 0 0 0-4.92.94L5.22 5.92a.38.38 0 0 0-.66.38L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52ZM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Z"/></svg>
       <div style="flex:1"><b style="font-family:var(--cond);font-size:19px">Get the free Android app</b><div class="note" style="margin:2px 0 0">Keeps recording with the screen off. Tap to download (14 MB), then tap <b>Open</b> → <b>Install</b>.<br><b>Stuck on “Downloading”?</b> Open <b>roadguard-gh.web.app</b> in the <b>Chrome</b> app itself (not from WhatsApp or a QR scanner) and tap here again.</div></div><span style="font-size:22px">⬇</span></a>
@@ -587,7 +622,8 @@ header::after{content:'';position:absolute;left:-8%;right:-8%;bottom:-9px;height
       <details class="faq"><summary>Can RoadGuard start by itself when I drive?</summary><p>Yes. In <b>Settings → Auto-start</b>: <b>Start by itself when I’m moving</b> begins recording when RoadGuard is open and you go faster than 15 km/h. In the Android app, <b>Ask me when I start driving</b> sends a notification even when RoadGuard is closed; tap it to start. You can also choose <b>your car’s Bluetooth</b>, so RoadGuard reacts whenever your phone connects to your car. Android doesn’t let any app start recording your location from fully closed without you knowing, so that last step is one tap. Journeys that start by themselves can also end by themselves after 8 minutes parked. Android doesn’t let any app start recording by itself while it is closed, so in that case you tap the alert once. Under Auto-start, <b>Is everything ready?</b> shows anything that could stop the alert, and <b>Send a test alert</b> lets you check it works. On Tecno, Infinix, itel and Samsung phones, set RoadGuard’s battery to <b>Unrestricted</b>.</p></details>
       <details class="faq"><summary>I’m a passenger. How do I use RoadGuard?</summary><p>Open RoadGuard and tap <b>Start Journey</b> when you get into the trotro, taxi, Bolt or bus. You’ll see how fast the vehicle is going and the speed limit. If the driver goes too fast, you’ll know. Please don’t argue with a driver while the vehicle is moving: stay safe, and report it later if you need to.</p></details>
       <details class="faq"><summary>Can I ask RoadGuard questions while I drive?</summary><p>Yes. During a journey, ask out loud, for example: <i>“Where are we?”</i>, <i>“How fast am I going?”</i>, <i>“What’s the speed limit?”</i>, <i>“What’s the next speed limit?”</i>, <i>“Any camera ahead?”</i>, <i>“Police barrier?”</i>, <i>“Anything ahead?”</i>, <i>“How far have we driven?”</i> or <i>“How many times did I overspeed?”</i>. You don't need exact words: RoadGuard listens for key words, so just “camera?” or “MTT ahead?” works. It answers in its own voice from your GPS, the map and drivers’ reports. Cameras and police are always <b>reported by drivers</b>, and RoadGuard tells you how long ago a report was confirmed. Understanding your voice needs an internet connection.</p><p><b>Three ways to start:</b> tap <b>🎤 Ask RoadGuard</b> on the Drive screen; or turn on <b>👋 Wave to ask</b> in Settings and wave twice over the top of the phone; or turn on <b>Ask with the car’s buttons</b> and press play or <b>∧ / ∨ twice quickly</b> on the steering wheel (car on Bluetooth audio, no music playing). The first time, allow the microphone.</p></details>
-      <details class="faq"><summary>What is the live map on the Drive screen?</summary><p>During a journey, a map under the speedometer shows your car as a gold arrow pointing the way you’re going, the road you’ve driven, and drivers’ reports nearby: 📷 cameras, 🚓 police, 🕳️ potholes, 💥 accidents and more. Tap a marker to see how long ago it was confirmed. Tap ⛶ for a full-screen map with your speed and the limit on top, and ✕ to go back. If you move the map with your finger, tap the gold target to follow your car again. The map uses a little extra data for the map pictures; you can turn it off in Settings → Live map while driving. Turn-by-turn directions aren’t included yet.</p></details>
+      <details class="faq"><summary>How do I get directions to a place?</summary><p>On the Drive screen, type where you want to go in the <b>Where to?</b> box on the map (for example “Madina” or “Accra Mall”) and pick it from the list. RoadGuard shows the route in blue with the time, distance and arrival time. Tap <b>Start</b>: a journey starts if one isn’t running, and the map opens full-screen in a tilted driving view that turns with you. The green banner shows the next turn, and RoadGuard says it in advance (“In about 300 metres, turn left on Legon Road”) and again at the turn. Your speed and the speed limit stay on screen and all the usual warnings keep working. If you leave the route, RoadGuard finds a new one. Tap <b>✕ End</b> to stop the directions; your journey keeps recording. Search and directions need an internet connection.</p></details>
+      <details class="faq"><summary>What is the live map on the Drive screen?</summary><p>A map under the speedometer shows your car as a gold arrow, the road you’ve driven, and drivers’ reports nearby: 📷 cameras, 🚓 police, 🕳️ potholes, 💥 accidents and more. Tap a marker to see how long ago it was confirmed. Tap ⛶ for full screen, and ✕ to go back. If you move the map with your finger, tap the gold target to follow your car again. You can turn the map off in Settings → Live map while driving.</p></details>
       <details class="faq"><summary>How can I ask without touching the phone?</summary><p><b>👋 Wave to ask</b> (Settings): during a journey, wave your hand twice over the top of the phone, near the earpiece, then ask. It works with music playing and in any car; the phone must be in a holder you can reach over. It ignores the phone being covered for long (pocket, face down) and never listens during a call.</p><p><b>Car buttons</b> (Settings → Ask with the car’s buttons): with the car on Bluetooth audio, press play or ∧ / ∨ (next track) twice quickly. While music is playing, the music app keeps those buttons, so use the wave instead. On some cars the steering-wheel voice button also works (choose RoadGuard GH if the phone asks which app); on others, such as some imported Hyundai and Kia models, that button belongs to the car’s own voice system and can’t reach the phone.</p></details>
       <details class="faq"><summary>RoadGuard said “Speed limit not available here”. Why?</summary><p>For about a minute it had no speed limit for the road you were on, usually because the map for that area was still downloading on a weak connection, or the road isn't on the map. RoadGuard keeps using the last limit for a while first, then tells you so that silence isn't mistaken for “all fine”. Watch the road signs until it announces the limit again.</p></details>
       <details class="faq"><summary>Does RoadGuard warn me about cameras, police and potholes?</summary><p>Yes. RoadGuard warns you by voice before reported <b>speed cameras, police barriers, potholes, speed bumps, accidents, broken-down vehicles, flooded roads and road works</b>, for example “Pothole ahead. Slow down.” Reports come from RoadGuard drivers: while recording, signed-in drivers tap <b>Report a hazard</b>. To keep reports true, a new report is only warned once <b>a second driver confirms it</b>. After you pass a reported spot, RoadGuard may ask “Still there?”: tap Yes or Gone. Reports are shared without your name and clear themselves after a while (a police barrier after 3 hours, an accident after 2 hours, a pothole after 30 days). TraffiTech cameras can also be mobile, so always keep to the limit.</p></details>
@@ -633,7 +669,7 @@ header::after{content:'';position:absolute;left:-8%;right:-8%;bottom:-9px;height
     </div>
     <div class="card">
       <h3>About this test version</h3>
-      <p class="note" style="margin:0">ROADGUARD GH field test 1.6.1. Journeys are stored only on this phone. Speed limits are set automatically from your GPS position using OpenStreetMap: a posted limit where one is mapped, otherwise an estimate from Ghana's general limits (30 near schools, markets and hospitals; 50 on any local or neighbourhood road without a sign, and on main roads in built-up areas; 90 on main roads outside towns; 100 on motorways). Map data for roads you drive is saved on the phone, so repeat routes work even with weak internet. Limits can't be edited by hand.<br><br>RoadGuard records your speed with your phone's GPS. It is not a calibrated police instrument, and its reports support a contest rather than prove one.</p>
+      <p class="note" style="margin:0">ROADGUARD GH field test 1.6.2. Journeys are stored only on this phone. Speed limits are set automatically from your GPS position using OpenStreetMap: a posted limit where one is mapped, otherwise an estimate from Ghana's general limits (30 near schools, markets and hospitals; 50 on any local or neighbourhood road without a sign, and on main roads in built-up areas; 90 on main roads outside towns; 100 on motorways). Map data for roads you drive is saved on the phone, so repeat routes work even with weak internet. Limits can't be edited by hand.<br><br>RoadGuard records your speed with your phone's GPS. It is not a calibrated police instrument, and its reports support a contest rather than prove one.</p>
     </div>
   </section>
 </main>
@@ -1559,7 +1595,7 @@ function say(text, urgent) {
   } catch (e) {
   }
 }
-const CLIPTXT = { "a_need_journey": "I need a journey running to answer that. Start a journey first.", "a_cam_rep": "A speed camera was reported", "a_ahead_conf": "ahead. Last confirmed", "a_no_cam": "No speed cameras have been reported ahead in the next 3 kilometres. Cameras can be moved, so always keep to the limit.", "a_pol_rep": "Drivers reported a police barrier", "a_no_pol": "No police barriers have been reported ahead in the next 3 kilometres.", "a_no_traffic": "I don't have live traffic information yet.", "a_nothing_ahead": "Nothing has been reported on the road ahead in the next 3 kilometres. Drive safely.", "a_hz_camera": "A speed camera was reported", "a_hz_police": "A police barrier was reported", "a_hz_pothole": "A pothole was reported", "a_hz_bump": "A speed bump was reported", "a_hz_accident": "An accident was reported", "a_hz_breakdown": "A broken-down vehicle was reported", "a_hz_flood": "A flooded road was reported", "a_hz_works": "Road works were reported", "a_more_one": "There is one more report further on.", "a_there_are": "There are", "a_more_reports": "more reports further on.", "a_over_n": "You have gone over the limit", "a_times_journey": "times on this journey. Please keep below the limit.", "a_over_once": "You have gone over the limit once on this journey. Please keep below the limit.", "a_no_over": "You have not gone over the limit on this journey. Well done, keep it up.", "a_driven": "We have driven", "a_in": "in", "a_minutes": "minutes.", "a_one_minute": "one minute.", "a_hours": "hours", "a_one_hour": "one hour", "a_and": "and", "a_kilometres": "kilometres", "a_driving_for": "We have been driving for", "a_avg": "Your average moving speed is", "a_changes_to": "The speed limit changes to", "a_kmh_in": "kilometres per hour in", "a_start_slowing": "Start slowing down.", "a_cant_dir": "I can't tell which way we are going yet.", "a_map_loading": "The map ahead is still loading, so I can't see further yet.", "a_stays": "It stays the same for at least the next", "a_next_place": "The next place is", "a_ahead": "ahead.", "a_cant_town": "I can't see the next town yet.", "a_we_in": "We are in", "a_that_over": "That is over the", "a_limit_slow": "limit. Please slow down.", "a_lim_is": "The limit is", "a_so_close": "so you are close to it.", "a_so_within": "so you are within it.", "a_wait_gps": "I am waiting for a GPS reading. Ask me again in a moment.", "a_we_are": "We are", "a_no_place": "I don't have a place name here yet.", "a_help": "Sorry, I can tell you where we are, your speed, the speed limit, the next speed limit, cameras, police, potholes and accidents ahead, and how far we have driven.", "a_nomatch": "Sorry, I didn't catch that. Tap Ask and try again.", "a_network": "I need an internet connection to hear you. Please try again in a moment.", "a_mic": "Please allow RoadGuard to use the microphone, then try again.", "a_cantlisten": "Sorry, I couldn't listen just now.", "a_just_now": "just now.", "a_min_ago": "minutes ago.", "a_one_min_ago": "one minute ago.", "a_hour_ago": "about an hour ago.", "a_hours_ago": "hours ago.", "a_about": "about", "a_m50": "about 50 metres", "a_m100": "about 100 metres", "a_m150": "about 150 metres", "a_m200": "about 200 metres", "a_m250": "about 250 metres", "a_m300": "about 300 metres", "a_m350": "about 350 metres", "a_m400": "about 400 metres", "a_m450": "about 450 metres", "a_m500": "about 500 metres", "a_m550": "about 550 metres", "a_m600": "about 600 metres", "a_m650": "about 650 metres", "a_m700": "about 700 metres", "a_m750": "about 750 metres", "a_m800": "about 800 metres", "a_m850": "about 850 metres", "a_m900": "about 900 metres", "a_m950": "about 950 metres", "a_km10": "about 1 kilometre", "a_km11": "about 1.1 kilometres", "a_km12": "about 1.2 kilometres", "a_km13": "about 1.3 kilometres", "a_km14": "about 1.4 kilometres", "a_km15": "about 1.5 kilometres", "a_km16": "about 1.6 kilometres", "a_km17": "about 1.7 kilometres", "a_km18": "about 1.8 kilometres", "a_km19": "about 1.9 kilometres", "a_km20": "about 2 kilometres", "a_km21": "about 2.1 kilometres", "a_km22": "about 2.2 kilometres", "a_km23": "about 2.3 kilometres", "a_km24": "about 2.4 kilometres", "a_km25": "about 2.5 kilometres", "a_km26": "about 2.6 kilometres", "a_km27": "about 2.7 kilometres", "a_km28": "about 2.8 kilometres", "a_km29": "about 2.9 kilometres", "a_km30": "about 3 kilometres", "a_km31": "about 3.1 kilometres", "a_km32": "about 3.2 kilometres", "a_km33": "about 3.3 kilometres", "a_km34": "about 3.4 kilometres", "a_km35": "about 3.5 kilometres", "a_km36": "about 3.6 kilometres", "a_km37": "about 3.7 kilometres", "a_km38": "about 3.8 kilometres", "a_km39": "about 3.9 kilometres", "a_km40": "about 4 kilometres", "a_km41": "about 4.1 kilometres", "a_km42": "about 4.2 kilometres", "a_km43": "about 4.3 kilometres", "a_km44": "about 4.4 kilometres", "a_km45": "about 4.5 kilometres", "a_km46": "about 4.6 kilometres", "a_km47": "about 4.7 kilometres", "a_km48": "about 4.8 kilometres", "a_km49": "about 4.9 kilometres", "a_km50": "about 5 kilometres", "a_km51": "about 5.1 kilometres", "a_km52": "about 5.2 kilometres", "a_km53": "about 5.3 kilometres", "a_km54": "about 5.4 kilometres", "a_km55": "about 5.5 kilometres", "a_km56": "about 5.6 kilometres", "a_km57": "about 5.7 kilometres", "a_km58": "about 5.8 kilometres", "a_km59": "about 5.9 kilometres", "a_km60": "about 6 kilometres", "a_km61": "about 6.1 kilometres", "a_km62": "about 6.2 kilometres", "a_km63": "about 6.3 kilometres", "a_km64": "about 6.4 kilometres", "a_km65": "about 6.5 kilometres", "a_km66": "about 6.6 kilometres", "a_km67": "about 6.7 kilometres", "a_km68": "about 6.8 kilometres", "a_km69": "about 6.9 kilometres", "a_km70": "about 7 kilometres", "a_km71": "about 7.1 kilometres", "a_km72": "about 7.2 kilometres", "a_km73": "about 7.3 kilometres", "a_km74": "about 7.4 kilometres", "a_km75": "about 7.5 kilometres", "a_km76": "about 7.6 kilometres", "a_km77": "about 7.7 kilometres", "a_km78": "about 7.8 kilometres", "a_km79": "about 7.9 kilometres", "a_km80": "about 8 kilometres", "a_km81": "about 8.1 kilometres", "a_km82": "about 8.2 kilometres", "a_km83": "about 8.3 kilometres", "a_km84": "about 8.4 kilometres", "a_km85": "about 8.5 kilometres", "a_km86": "about 8.6 kilometres", "a_km87": "about 8.7 kilometres", "a_km88": "about 8.8 kilometres", "a_km89": "about 8.9 kilometres", "a_km90": "about 9 kilometres", "a_km91": "about 9.1 kilometres", "a_km92": "about 9.2 kilometres", "a_km93": "about 9.3 kilometres", "a_km94": "about 9.4 kilometres", "a_km95": "about 9.5 kilometres", "a_km96": "about 9.6 kilometres", "a_km97": "about 9.7 kilometres", "a_km98": "about 9.8 kilometres", "a_km99": "about 9.9 kilometres", "no_limit": "Speed limit not available here. Please watch the road signs.", "limit_here": "The speed limit here is", "limit_now": "The speed limit is now", "limit_is": "The speed limit is", "kmh": "kilometres per hour.", "slow_down": "Please slow down.", "reached": "You've reached", "drops_to": "Speed limit drops to", "ahead_slow": "ahead. Please slow down.", "slow_zone": "Slow down.", "zone_ahead": "kilometre zone ahead.", "over_slow_to": "You are over the speed limit. Slow down to", "you_doing": "You are doing", "slow_please": "Slow down please. You are doing", "in_a": "in a", "zone": "zone.", "careful_cross": "Be careful, you're about to cross the speed limit of", "careful_close": "Careful. You are close to the", "limit_word": "limit.", "ease_off": "Please ease off. The limit is", "back_within": "Thank you. You're back within the limit.", "on": "RoadGuard is on. Drive safely.", "demo": "Demo drive starting.", "test": "Speed limit fifty. You are doing fifty six. Please slow down.", "youre_in": "You're in", "demo_intro": "This is a demo drive. RoadGuard will pretend to drive from Accra to Tema, so you can hear how it works. Your real location is not used.", "demo_end": "Demo finished. Here is your trip report.", "on_duty": "RoadGuard is now on duty. Your journey is being monitored. Drive safe!", "cam_ahead": "Speed camera ahead.", "police_ahead": "Police barrier ahead. Slow down and have your licence ready.", "pothole_ahead": "Pothole ahead. Slow down.", "bump_ahead": "Speed bump ahead.", "accident_ahead": "Accident ahead. Slow down and drive carefully.", "breakdown_ahead": "Broken-down vehicle ahead.", "flood_ahead": "Flooded road ahead. Drive with care.", "works_ahead": "Road works ahead. Slow down." };
+const CLIPTXT = { "nav_in": "In", "nav_now": "Now", "nav_then": "then", "nav_turn_left": "turn left", "nav_turn_right": "turn right", "nav_bear_left": "keep left", "nav_bear_right": "keep right", "nav_sharp_left": "turn sharp left", "nav_sharp_right": "turn sharp right", "nav_straight": "continue straight", "nav_uturn": "make a U-turn", "nav_round": "at the roundabout, take the", "nav_exit1": "first exit", "nav_exit2": "second exit", "nav_exit3": "third exit", "nav_exit4": "fourth exit", "nav_exit5": "fifth exit", "nav_exit6": "sixth exit", "nav_merge": "merge", "nav_ramp": "take the slip road", "nav_route_to": "Starting your route to", "nav_route_go": "Starting your route. Follow the gold line.", "nav_reroute": "Finding a new route.", "nav_arrive_at": "You have arrived at", "nav_arrived": "You have arrived at your destination.", "nav_dest_ahead": "Your destination is just ahead.", "nav_minutes_to": "minutes to go.", "nav_noroute": "Sorry, I couldn't find a route there.", "a_need_journey": "I need a journey running to answer that. Start a journey first.", "a_cam_rep": "A speed camera was reported", "a_ahead_conf": "ahead. Last confirmed", "a_no_cam": "No speed cameras have been reported ahead in the next 3 kilometres. Cameras can be moved, so always keep to the limit.", "a_pol_rep": "Drivers reported a police barrier", "a_no_pol": "No police barriers have been reported ahead in the next 3 kilometres.", "a_no_traffic": "I don't have live traffic information yet.", "a_nothing_ahead": "Nothing has been reported on the road ahead in the next 3 kilometres. Drive safely.", "a_hz_camera": "A speed camera was reported", "a_hz_police": "A police barrier was reported", "a_hz_pothole": "A pothole was reported", "a_hz_bump": "A speed bump was reported", "a_hz_accident": "An accident was reported", "a_hz_breakdown": "A broken-down vehicle was reported", "a_hz_flood": "A flooded road was reported", "a_hz_works": "Road works were reported", "a_more_one": "There is one more report further on.", "a_there_are": "There are", "a_more_reports": "more reports further on.", "a_over_n": "You have gone over the limit", "a_times_journey": "times on this journey. Please keep below the limit.", "a_over_once": "You have gone over the limit once on this journey. Please keep below the limit.", "a_no_over": "You have not gone over the limit on this journey. Well done, keep it up.", "a_driven": "We have driven", "a_in": "in", "a_minutes": "minutes.", "a_one_minute": "one minute.", "a_hours": "hours", "a_one_hour": "one hour", "a_and": "and", "a_kilometres": "kilometres", "a_driving_for": "We have been driving for", "a_avg": "Your average moving speed is", "a_changes_to": "The speed limit changes to", "a_kmh_in": "kilometres per hour in", "a_start_slowing": "Start slowing down.", "a_cant_dir": "I can't tell which way we are going yet.", "a_map_loading": "The map ahead is still loading, so I can't see further yet.", "a_stays": "It stays the same for at least the next", "a_next_place": "The next place is", "a_ahead": "ahead.", "a_cant_town": "I can't see the next town yet.", "a_we_in": "We are in", "a_that_over": "That is over the", "a_limit_slow": "limit. Please slow down.", "a_lim_is": "The limit is", "a_so_close": "so you are close to it.", "a_so_within": "so you are within it.", "a_wait_gps": "I am waiting for a GPS reading. Ask me again in a moment.", "a_we_are": "We are", "a_no_place": "I don't have a place name here yet.", "a_help": "Sorry, I can tell you where we are, your speed, the speed limit, the next speed limit, cameras, police, potholes and accidents ahead, and how far we have driven.", "a_nomatch": "Sorry, I didn't catch that. Tap Ask and try again.", "a_network": "I need an internet connection to hear you. Please try again in a moment.", "a_mic": "Please allow RoadGuard to use the microphone, then try again.", "a_cantlisten": "Sorry, I couldn't listen just now.", "a_just_now": "just now.", "a_min_ago": "minutes ago.", "a_one_min_ago": "one minute ago.", "a_hour_ago": "about an hour ago.", "a_hours_ago": "hours ago.", "a_about": "about", "a_m50": "about 50 metres", "a_m100": "about 100 metres", "a_m150": "about 150 metres", "a_m200": "about 200 metres", "a_m250": "about 250 metres", "a_m300": "about 300 metres", "a_m350": "about 350 metres", "a_m400": "about 400 metres", "a_m450": "about 450 metres", "a_m500": "about 500 metres", "a_m550": "about 550 metres", "a_m600": "about 600 metres", "a_m650": "about 650 metres", "a_m700": "about 700 metres", "a_m750": "about 750 metres", "a_m800": "about 800 metres", "a_m850": "about 850 metres", "a_m900": "about 900 metres", "a_m950": "about 950 metres", "a_km10": "about 1 kilometre", "a_km11": "about 1.1 kilometres", "a_km12": "about 1.2 kilometres", "a_km13": "about 1.3 kilometres", "a_km14": "about 1.4 kilometres", "a_km15": "about 1.5 kilometres", "a_km16": "about 1.6 kilometres", "a_km17": "about 1.7 kilometres", "a_km18": "about 1.8 kilometres", "a_km19": "about 1.9 kilometres", "a_km20": "about 2 kilometres", "a_km21": "about 2.1 kilometres", "a_km22": "about 2.2 kilometres", "a_km23": "about 2.3 kilometres", "a_km24": "about 2.4 kilometres", "a_km25": "about 2.5 kilometres", "a_km26": "about 2.6 kilometres", "a_km27": "about 2.7 kilometres", "a_km28": "about 2.8 kilometres", "a_km29": "about 2.9 kilometres", "a_km30": "about 3 kilometres", "a_km31": "about 3.1 kilometres", "a_km32": "about 3.2 kilometres", "a_km33": "about 3.3 kilometres", "a_km34": "about 3.4 kilometres", "a_km35": "about 3.5 kilometres", "a_km36": "about 3.6 kilometres", "a_km37": "about 3.7 kilometres", "a_km38": "about 3.8 kilometres", "a_km39": "about 3.9 kilometres", "a_km40": "about 4 kilometres", "a_km41": "about 4.1 kilometres", "a_km42": "about 4.2 kilometres", "a_km43": "about 4.3 kilometres", "a_km44": "about 4.4 kilometres", "a_km45": "about 4.5 kilometres", "a_km46": "about 4.6 kilometres", "a_km47": "about 4.7 kilometres", "a_km48": "about 4.8 kilometres", "a_km49": "about 4.9 kilometres", "a_km50": "about 5 kilometres", "a_km51": "about 5.1 kilometres", "a_km52": "about 5.2 kilometres", "a_km53": "about 5.3 kilometres", "a_km54": "about 5.4 kilometres", "a_km55": "about 5.5 kilometres", "a_km56": "about 5.6 kilometres", "a_km57": "about 5.7 kilometres", "a_km58": "about 5.8 kilometres", "a_km59": "about 5.9 kilometres", "a_km60": "about 6 kilometres", "a_km61": "about 6.1 kilometres", "a_km62": "about 6.2 kilometres", "a_km63": "about 6.3 kilometres", "a_km64": "about 6.4 kilometres", "a_km65": "about 6.5 kilometres", "a_km66": "about 6.6 kilometres", "a_km67": "about 6.7 kilometres", "a_km68": "about 6.8 kilometres", "a_km69": "about 6.9 kilometres", "a_km70": "about 7 kilometres", "a_km71": "about 7.1 kilometres", "a_km72": "about 7.2 kilometres", "a_km73": "about 7.3 kilometres", "a_km74": "about 7.4 kilometres", "a_km75": "about 7.5 kilometres", "a_km76": "about 7.6 kilometres", "a_km77": "about 7.7 kilometres", "a_km78": "about 7.8 kilometres", "a_km79": "about 7.9 kilometres", "a_km80": "about 8 kilometres", "a_km81": "about 8.1 kilometres", "a_km82": "about 8.2 kilometres", "a_km83": "about 8.3 kilometres", "a_km84": "about 8.4 kilometres", "a_km85": "about 8.5 kilometres", "a_km86": "about 8.6 kilometres", "a_km87": "about 8.7 kilometres", "a_km88": "about 8.8 kilometres", "a_km89": "about 8.9 kilometres", "a_km90": "about 9 kilometres", "a_km91": "about 9.1 kilometres", "a_km92": "about 9.2 kilometres", "a_km93": "about 9.3 kilometres", "a_km94": "about 9.4 kilometres", "a_km95": "about 9.5 kilometres", "a_km96": "about 9.6 kilometres", "a_km97": "about 9.7 kilometres", "a_km98": "about 9.8 kilometres", "a_km99": "about 9.9 kilometres", "no_limit": "Speed limit not available here. Please watch the road signs.", "limit_here": "The speed limit here is", "limit_now": "The speed limit is now", "limit_is": "The speed limit is", "kmh": "kilometres per hour.", "slow_down": "Please slow down.", "reached": "You've reached", "drops_to": "Speed limit drops to", "ahead_slow": "ahead. Please slow down.", "slow_zone": "Slow down.", "zone_ahead": "kilometre zone ahead.", "over_slow_to": "You are over the speed limit. Slow down to", "you_doing": "You are doing", "slow_please": "Slow down please. You are doing", "in_a": "in a", "zone": "zone.", "careful_cross": "Be careful, you're about to cross the speed limit of", "careful_close": "Careful. You are close to the", "limit_word": "limit.", "ease_off": "Please ease off. The limit is", "back_within": "Thank you. You're back within the limit.", "on": "RoadGuard is on. Drive safely.", "demo": "Demo drive starting.", "test": "Speed limit fifty. You are doing fifty six. Please slow down.", "youre_in": "You're in", "demo_intro": "This is a demo drive. RoadGuard will pretend to drive from Accra to Tema, so you can hear how it works. Your real location is not used.", "demo_end": "Demo finished. Here is your trip report.", "on_duty": "RoadGuard is now on duty. Your journey is being monitored. Drive safe!", "cam_ahead": "Speed camera ahead.", "police_ahead": "Police barrier ahead. Slow down and have your licence ready.", "pothole_ahead": "Pothole ahead. Slow down.", "bump_ahead": "Speed bump ahead.", "accident_ahead": "Accident ahead. Slow down and drive carefully.", "breakdown_ahead": "Broken-down vehicle ahead.", "flood_ahead": "Flooded road ahead. Drive with care.", "works_ahead": "Road works ahead. Slow down." };
 try {
   const ov = localStorage.getItem("rg_voice");
   if (ov != null && ov !== "0" && ov !== "1") {
@@ -1813,7 +1849,7 @@ function lmInit() {
   if (LM.map || typeof L === "undefined") return !!LM.map;
   LM.map = L.map("liveMap", { zoomControl: false, attributionControl: true, preferCanvas: true }).setView([5.6037, -0.187], 16);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, className: "lmtiles", attribution: "© OpenStreetMap" }).addTo(LM.map);
-  const ic = L.divIcon({ className: "", html: '<svg class="lmcar" id="lmCarSvg" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="rgba(245,179,1,.18)"/><path d="M22 6 L33 34 L22 28 L11 34 Z" fill="#F5B301" stroke="#1A1300" stroke-width="2" stroke-linejoin="round"/></svg>', iconSize: [0, 0] });
+  const ic = L.divIcon({ className: "", html: '<svg class="lmcar" id="lmCarSvg" viewBox="0 0 44 44"><ellipse cx="22" cy="25" rx="15" ry="13" fill="rgba(0,0,0,.35)"/><circle cx="22" cy="22" r="19" fill="rgba(245,179,1,.20)" stroke="rgba(245,179,1,.55)" stroke-width="1.5"/><path d="M22 5 L34 34 L22 27.5 L10 34 Z" fill="#F5B301" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>', iconSize: [0, 0] });
   LM.car = L.marker([5.6037, -0.187], { icon: ic, interactive: false, keyboard: false }).addTo(LM.map);
   LM.trail = L.polyline([], { color: "#F5B301", weight: 5, opacity: 0.85 }).addTo(LM.map);
   LM.map.on("dragstart", () => {
@@ -1825,7 +1861,7 @@ function lmInit() {
 function lmShow(on) {
   const c = $("liveCard");
   if (!c) return;
-  const vis = !!(on && LM.on && typeof L !== "undefined");
+  const vis = !!(LM.on && typeof L !== "undefined");
   if (!vis && c.classList.contains("full")) $("lmFull").click();
   c.style.display = vis ? "block" : "none";
   if (!vis) return;
@@ -1857,10 +1893,15 @@ function lmUpdate(p, hdg) {
   LM.car.setLatLng(ll);
   const svg = document.getElementById("lmCarSvg");
   if (svg && hdg != null) svg.style.transform = `rotate(${Math.round(hdg)}deg)`;
+  lmBearing(hdg);
   LM.pts.push(ll);
   if (LM.pts.length > 600) LM.pts.splice(0, LM.pts.length - 600);
   LM.trail.setLatLngs(LM.pts);
-  if (LM.follow) LM.map.panTo(ll, { animate: true, duration: 0.45, easeLinearity: 1 });
+  if (LM.follow) LM.map.panTo(ll, { animate: true, duration: 0.45, easeLinearity: 1, noMoveStart: true });
+  try {
+    navTick(p, hdg);
+  } catch (e) {
+  }
   $("lmSpd").textContent = p.spd == null ? "–" : Math.round(dispSpd(p.spd));
   const hl = $("lmLim");
   hl.textContent = (_a = p.lim) != null ? _a : "?";
@@ -1882,6 +1923,310 @@ function lmUpdate(p, hdg) {
       LM.hz.delete(id);
     }
   });
+}
+const NAV = { on: false, pending: false, dest: null, route: null, line: null, dm: null, steps: [], i: 0, said: {}, off: 0, lastRoute: 0, dist: 0, dur: 0, pts: [], left: null };
+const GH_BBOX = "-3.3,4.5,1.3,11.2";
+let sugT = null, sugSeq = 0;
+function lmHere() {
+  const p = J && J.points.length ? J.points.at(-1) : null;
+  if (p && p.lat != null) return { lat: p.lat, lon: p.lon };
+  return LM.here || null;
+}
+function lmLocate() {
+  try {
+    navigator.geolocation.getCurrentPosition((pos) => {
+      LM.here = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+      if (LM.map && !(J && J.points.length) && !NAV.route) {
+        LM.car.setLatLng([LM.here.lat, LM.here.lon]);
+        LM.map.setView([LM.here.lat, LM.here.lon], 15);
+      }
+    }, () => {
+    }, { enableHighAccuracy: false, timeout: 9e3, maximumAge: 12e4 });
+  } catch (e) {
+  }
+}
+async function placeSearch(q) {
+  const h = lmHere();
+  const u = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=7&lang=en&bbox=${GH_BBOX}` + (h ? `&lat=${h.lat}&lon=${h.lon}` : "");
+  const r = await fetch(u);
+  if (!r.ok) throw new Error("search " + r.status);
+  const j = await r.json();
+  return (j.features || []).map((f) => {
+    const p = f.properties || {}, c = f.geometry.coordinates;
+    const sub = [p.street, p.district || p.locality, p.city || p.county, p.state].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i && v !== p.name).join(", ");
+    return { name: p.name || p.street || q, sub, lat: c[1], lon: c[0] };
+  });
+}
+function showSug(list) {
+  const box = $("lmSug");
+  if (!list.length) {
+    box.style.display = "none";
+    return;
+  }
+  box.innerHTML = list.map((x, i) => `<button data-i="${i}">${esc(x.name)}${x.sub ? `<small>${esc(x.sub)}</small>` : ""}</button>`).join("");
+  box.style.display = "block";
+  box.querySelectorAll("button").forEach((b) => b.onclick = () => {
+    box.style.display = "none";
+    $("lmQ").blur();
+    navPreview(list[+b.dataset.i]);
+  });
+}
+async function routeFetch(a, b) {
+  const u = `https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=full&geometries=geojson&steps=true`;
+  const r = await fetch(u);
+  if (!r.ok) throw new Error("route " + r.status);
+  const j = await r.json();
+  if (!j.routes || !j.routes.length) throw new Error("noroute");
+  return j.routes[0];
+}
+function navDraw(rt) {
+  const ll = rt.geometry.coordinates.map((c) => [c[1], c[0]]);
+  if (NAV.line) NAV.line.remove();
+  NAV.line = L.featureGroup([
+    L.polyline(ll, { color: "#06122e", weight: 16, opacity: 0.85, lineCap: "round", lineJoin: "round" }),
+    L.polyline(ll, { color: "#2F7BF6", weight: 10, opacity: 1, lineCap: "round", lineJoin: "round" }),
+    L.polyline(ll, { color: "#9CC5FF", weight: 3, opacity: 0.9, lineCap: "round", lineJoin: "round" })
+  ]).addTo(LM.map);
+  NAV.steps = [];
+  rt.legs.forEach((l) => l.steps.forEach((st) => NAV.steps.push(st)));
+  NAV.i = 0;
+  NAV.said = {};
+  NAV.route = rt;
+  NAV.dist = rt.distance;
+  NAV.dur = rt.duration;
+  NAV.pts = ll;
+  NAV.left = null;
+}
+async function navPreview(d) {
+  const from = lmHere();
+  if (!from) {
+    toast("Waiting for your location… allow location, then try again");
+    lmLocate();
+    return;
+  }
+  NAV.dest = d;
+  if (NAV.dm) NAV.dm.remove();
+  NAV.dm = L.marker([d.lat, d.lon], { icon: L.divIcon({ className: "", html: '<div style="font-size:30px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))">📍</div>', iconSize: [30, 30], iconAnchor: [15, 30] }) }).addTo(LM.map);
+  $("lmEtaTo").textContent = "To " + d.name + (d.sub ? ", " + d.sub : "");
+  $("lmEtaT").textContent = "…";
+  $("lmEtaD").textContent = "finding the route";
+  $("lmEta").style.display = "flex";
+  $("lmGo").style.display = NAV.on ? "none" : "inline-flex";
+  $("liveCard").classList.add("nav");
+  try {
+    const rt = await routeFetch(from, d);
+    navDraw(rt);
+    navEta();
+    LM.follow = false;
+    setTimeout(() => {
+      try {
+        LM.map.invalidateSize();
+        LM.map.fitBounds(NAV.line.getBounds(), { padding: [50, 50] });
+      } catch (e) {
+      }
+    }, 60);
+    $("lmCenter").style.display = "flex";
+    if (NAV.on) {
+      navStepUI();
+    }
+  } catch (e) {
+    $("lmEtaT").textContent = "No route found";
+    $("lmEtaD").textContent = "";
+    sayParts(["nav_noroute"], true);
+  }
+}
+function navEta() {
+  var _a;
+  const left = (_a = NAV.left) != null ? _a : NAV.dist, sec = NAV.dist ? NAV.dur * left / NAV.dist : 0, min = Math.max(1, Math.round(sec / 60));
+  const at = new Date(Date.now() + sec * 1e3);
+  $("lmEtaT").textContent = min < 60 ? min + " min" : Math.floor(min / 60) + " h " + min % 60 + " min";
+  $("lmEtaD").textContent = `· ${(left / 1e3).toFixed(left < 1e4 ? 1 : 0)} km · arrive ${String(at.getHours()).padStart(2, "0")}:${String(at.getMinutes()).padStart(2, "0")}`;
+}
+function navGo() {
+  if (!NAV.route) return;
+  if (J && !J.endedAt && !J.simulated) {
+    navBegin();
+    return;
+  }
+  if (J && J.simulated && !J.endedAt) {
+    toast("End the demo drive first");
+    return;
+  }
+  NAV.pending = true;
+  $("btnStart").click();
+}
+function lm3d(on) {
+  const c = $("liveCard");
+  if (!c || !LM.map) return;
+  if (c.classList.contains("v3d") === !!on) return;
+  c.classList.toggle("v3d", !!on);
+  if (on) {
+    LM.map.dragging.disable();
+    LM.map.touchZoom.disable();
+    LM.map.doubleClickZoom.disable();
+    LM.map.scrollWheelZoom.disable();
+  } else {
+    LM.map.dragging.enable();
+    LM.map.touchZoom.enable();
+    LM.map.doubleClickZoom.enable();
+    LM.map.scrollWheelZoom.enable();
+    $("liveMap").style.transform = "";
+  }
+  setTimeout(() => {
+    try {
+      LM.map.invalidateSize({ pan: false });
+      const h = lmHere();
+      if (h) LM.map.setView([h.lat, h.lon], on ? 17 : LM.map.getZoom(), { animate: false });
+    } catch (e) {
+    }
+  }, 60);
+}
+function lmBearing(hdg) {
+  if (!$("liveCard").classList.contains("v3d") || hdg == null) return;
+  if (LM.brg == null) LM.brg = hdg;
+  else {
+    const d = (hdg - LM.brg + 540) % 360 - 180;
+    if (Math.abs(d) < 6) return;
+    LM.brg = (LM.brg + d * 0.7 + 360) % 360;
+  }
+  $("liveMap").style.transform = `translateY(18%) rotateX(52deg) rotateZ(${-LM.brg}deg)`;
+  const svg = document.getElementById("lmCarSvg");
+  if (svg) svg.style.transform = `rotate(${Math.round(hdg)}deg)`;
+}
+function navBegin() {
+  NAV.pending = false;
+  NAV.on = true;
+  $("lmGo").style.display = "none";
+  $("lmSearch").style.display = "none";
+  $("lmNav").style.display = "flex";
+  LM.follow = true;
+  $("lmCenter").style.display = "none";
+  try {
+    const h = lmHere();
+    if (h) LM.map.setView([h.lat, h.lon], 16);
+  } catch (e) {
+  }
+  LM.brg = null;
+  if (!$("liveCard").classList.contains("full")) $("lmFull").click();
+  lm3d(true);
+  $("liveMap").style.transform = "translateY(18%) rotateX(52deg)";
+  sayParts(NAV.dest && NAV.dest.name ? ["nav_route_to", { tts: NAV.dest.name }] : ["nav_route_go"], true);
+  navStepUI();
+}
+function navEnd(silent) {
+  if (NAV.on && $("liveCard").classList.contains("full")) $("lmFull").click();
+  NAV.on = false;
+  NAV.pending = false;
+  NAV.route = null;
+  if (NAV.line) {
+    NAV.line.remove();
+    NAV.line = null;
+  }
+  if (NAV.dm) {
+    NAV.dm.remove();
+    NAV.dm = null;
+  }
+  $("lmNav").style.display = "none";
+  $("lmEta").style.display = "none";
+  $("lmSearch").style.display = "block";
+  $("lmQ").value = "";
+  $("liveCard").classList.remove("nav");
+  LM.follow = true;
+  lm3d(false);
+  setTimeout(() => {
+    try {
+      LM.map.invalidateSize();
+    } catch (e) {
+    }
+  }, 50);
+}
+const MODS = {
+  "left": ["nav_turn_left", "Turn left", -90],
+  "right": ["nav_turn_right", "Turn right", 90],
+  "slight left": ["nav_bear_left", "Keep left", -40],
+  "slight right": ["nav_bear_right", "Keep right", 40],
+  "sharp left": ["nav_sharp_left", "Turn sharp left", -135],
+  "sharp right": ["nav_sharp_right", "Turn sharp right", 135],
+  "straight": ["nav_straight", "Continue straight", 0],
+  "uturn": ["nav_uturn", "Make a U-turn", 180]
+};
+function stepInfo(st) {
+  const m = st.maneuver || {}, ty = m.type || "", md = MODS[m.modifier] || MODS.straight, nm = st.name || "", ord = ["", "first", "second", "third", "fourth", "fifth", "sixth"];
+  if (ty === "arrive") return { clips: ["nav_dest_ahead"], text: "Your destination", rot: 0, road: "" };
+  if (/roundabout|rotary/.test(ty)) {
+    const n = Math.min(6, Math.max(1, m.exit || 1));
+    return { clips: ["nav_round", "nav_exit" + n], text: `At the roundabout, take the ${ord[n]} exit`, rot: md[2], road: nm };
+  }
+  if (ty === "merge") return { clips: ["nav_merge"], text: "Merge", rot: md[2], road: nm };
+  if (ty === "on ramp" || ty === "off ramp") return { clips: ["nav_ramp"], text: "Take the slip road", rot: md[2], road: nm };
+  if (ty === "fork") return { clips: [/left/.test(m.modifier || "") ? "nav_bear_left" : "nav_bear_right"], text: /left/.test(m.modifier || "") ? "Keep left" : "Keep right", rot: md[2], road: nm };
+  return { clips: [md[0]], text: md[1], rot: md[2], road: nm };
+}
+function navStepUI(dist) {
+  const st = NAV.steps[NAV.i + 1] || NAV.steps[NAV.i];
+  if (!st) return;
+  const inf = stepInfo(st);
+  $("lmArrow").style.transform = `rotate(${inf.rot}deg)`;
+  $("lmNavD").textContent = dist == null ? "" : dist < 1e3 ? Math.round(dist / 10) * 10 + " m" : (dist / 1e3).toFixed(1) + " km";
+  $("lmNavT").textContent = inf.text + (inf.road ? ` on ${inf.road}` : "");
+}
+function roadPart(nm) {
+  return nm ? hasRoadClip(nm) ? [{ road: nm }] : [{ tts: "on " + nm }] : [];
+}
+function navTick(p, hdg) {
+  if (!NAV.on || !NAV.route || p.lat == null) return;
+  const dest2 = NAV.dest;
+  let best = 1e9, bi = 0;
+  const cy = Math.cos(p.lat * Math.PI / 180) * 111320, M = 111320;
+  for (let k = 0; k < NAV.pts.length - 1; k++) {
+    const ax = (NAV.pts[k][1] - p.lon) * cy, ay = (NAV.pts[k][0] - p.lat) * M, bx = (NAV.pts[k + 1][1] - p.lon) * cy, by = (NAV.pts[k + 1][0] - p.lat) * M;
+    const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy, t = L2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / L2)) : 0, d2 = Math.hypot(ax + t * dx, ay + t * dy);
+    if (d2 < best) {
+      best = d2;
+      bi = k + 1;
+    }
+  }
+  let left = best;
+  for (let k = bi; k < NAV.pts.length - 1; k++) left += hav({ lat: NAV.pts[k][0], lon: NAV.pts[k][1] }, { lat: NAV.pts[k + 1][0], lon: NAV.pts[k + 1][1] });
+  NAV.left = left;
+  navEta();
+  if (dest2 && hav(p, dest2) < 45) {
+    sayParts(dest2.name ? ["nav_arrive_at", { tts: dest2.name }] : ["nav_arrived"], true);
+    toast("🏁 You have arrived");
+    navEnd();
+    return;
+  }
+  if (best > 70) {
+    NAV.off++;
+    if (NAV.off >= 4 && Date.now() - NAV.lastRoute > 2e4) {
+      NAV.off = 0;
+      NAV.lastRoute = Date.now();
+      sayParts(["nav_reroute"], true);
+      routeFetch(p, dest2).then((rt) => {
+        navDraw(rt);
+        navStepUI();
+      }).catch(() => {
+      });
+    }
+    return;
+  } else NAV.off = 0;
+  const st = NAV.steps[NAV.i + 1];
+  if (!st) return;
+  const ml = { lat: st.maneuver.location[1], lon: st.maneuver.location[0] }, d = hav(p, ml);
+  navStepUI(d);
+  if (d < 25) {
+    NAV.i++;
+    navStepUI();
+    return;
+  }
+  const inf = stepInfo(st), key = NAV.i, spd = p.spd || 30, far = spd > 60 ? 700 : 400, arrive = st.maneuver.type === "arrive";
+  if (d <= far && d > 160 && !NAV.said[key + "f"] && !arrive) {
+    NAV.said[key + "f"] = 1;
+    sayParts(["nav_in", ...distP(d), ...inf.clips, ...roadPart(inf.road)]);
+  } else if (d <= (spd > 60 ? 120 : 70) && !NAV.said[key + "n"]) {
+    NAV.said[key + "n"] = 1;
+    sayParts(arrive ? ["nav_dest_ahead"] : ["nav_now", ...inf.clips, ...roadPart(inf.road)]);
+  }
 }
 let ASKL = null, ASK = { busy: false };
 const MIC_SVG = '<svg class="mic" aria-hidden="true" viewBox="0 0 24 24" width="26" height="26"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="#1A1300"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7" fill="none" stroke="#1A1300" stroke-width="2.2" stroke-linecap="round"/></svg>';
@@ -2143,7 +2488,7 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 function newJourney(sim) {
-  return { id: "J" + Date.now(), startedAt: Date.now(), endedAt: null, simulated: !!sim, device: navigator.userAgent, app: NATIVE ? "RoadGuard GH Android 1.6.1" : "RoadGuard GH web 1.6.1", points: [], finalHash: null };
+  return { id: "J" + Date.now(), startedAt: Date.now(), endedAt: null, simulated: !!sim, device: navigator.userAgent, app: NATIVE ? "RoadGuard GH Android 1.6.2" : "RoadGuard GH web 1.6.2", points: [], finalHash: null };
 }
 function addPoint(raw) {
   var _a;
@@ -2318,7 +2663,9 @@ function renderLive(p) {
 function setRecordingUI(on) {
   try {
     if (on) lmReset();
-    lmShow(on);
+    else if (NAV.on && !NAV.pending) navEnd(true);
+    lmShow(true);
+    if (on && NAV.pending) navBegin();
   } catch (e) {
   }
   try {
@@ -5882,6 +6229,42 @@ $("lmCenter").onclick = () => {
   $("lmCenter").style.display = "none";
   if (LM.pts.length) LM.map.setView(LM.pts.at(-1), Math.max(LM.map.getZoom(), 16));
 };
+$("lmQ").addEventListener("input", () => {
+  clearTimeout(sugT);
+  const q = $("lmQ").value.trim();
+  if (q.length < 3) {
+    showSug([]);
+    return;
+  }
+  const my = ++sugSeq;
+  sugT = setTimeout(() => placeSearch(q).then((l) => {
+    if (my === sugSeq) showSug(l);
+  }).catch(() => showSug([])), 400);
+});
+$("lmQ").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    const q = $("lmQ").value.trim();
+    if (q) placeSearch(q).then((l) => {
+      if (l.length === 1) {
+        showSug([]);
+        navPreview(l[0]);
+      } else showSug(l);
+    }).catch(() => toast("Search needs an internet connection"));
+  }
+});
+$("lmQ").addEventListener("focus", () => {
+  if (!LM.here && !(J && J.points.length)) lmLocate();
+});
+$("lmGo").onclick = navGo;
+$("lmEnd").onclick = () => navEnd();
+setTimeout(() => {
+  try {
+    lmShow(true);
+    lmLocate();
+  } catch (e) {
+  }
+}, 400);
 $("togMap").classList.toggle("on", LM.on);
 $("togMap").onclick = () => {
   LM.on = !LM.on;
@@ -6485,7 +6868,7 @@ window.addEventListener("beforeunload", (e) => {
   } catch (e) {
   }
 })();
-const APP_VER = "1.6.1";
+const APP_VER = "1.6.2";
 const UPD_JSON = "https://raw.githubusercontent.com/salsshaggy-creator/roadguard-android/apk/version.json";
 const UPD_APK = "https://raw.githubusercontent.com/salsshaggy-creator/roadguard-android/apk/RoadGuardGH.apk";
 const verNum = (v) => String(v || "0").split(".").map((n) => parseInt(n, 10) || 0);
