@@ -319,6 +319,26 @@ header::after{content:'';position:absolute;left:-8%;right:-8%;bottom:-9px;height
 #btnAsk .mic{flex:none;filter:drop-shadow(0 1px 0 rgba(255,255,255,.4))}
 .btn-ghost{box-shadow:inset 0 1px 0 rgba(140,190,255,.2),0 0 16px rgba(30,100,230,.15)}
 #btnDemo{display:flex;align-items:center;justify-content:center;gap:10px}
+
+/* ---------- live map ---------- */
+.lmap{padding:0;overflow:hidden;position:relative;height:clamp(220px,34vh,320px)}
+#liveMap{position:absolute;inset:0;background:#0a1730}
+.lmtiles{filter:invert(1) hue-rotate(195deg) brightness(.92) contrast(.92) saturate(.55)}
+.lmbtn{position:absolute;z-index:500;width:46px;height:46px;border-radius:14px;border:1px solid rgba(140,190,255,.35);background:rgba(8,22,54,.88);color:#fff;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#lmFull{right:10px;top:10px}#lmCenter{right:10px;top:64px;display:none}
+.lmap.full #lmFull{top:calc(12px + env(safe-area-inset-top))}.lmap.full #lmCenter{top:calc(66px + env(safe-area-inset-top))}
+.lmap.full .lmhud{bottom:calc(26px + env(safe-area-inset-bottom))}
+.lmap.full{position:fixed;inset:0;height:auto;z-index:26000;border-radius:0;margin:0}
+.lmhud{position:absolute;z-index:500;left:10px;bottom:22px;display:none;gap:10px;align-items:center}
+.lmap.full .lmhud{display:flex}
+.lmhud .hs{background:rgba(8,22,54,.92);border:1px solid rgba(140,190,255,.35);border-radius:18px;padding:8px 16px;text-align:center;min-width:92px}
+.lmhud .hs b{display:block;font-family:var(--cond);font-size:44px;line-height:1}
+.lmhud .hl{width:74px;height:74px;border-radius:50%;background:#fff;color:#111;border:9px solid #E3161C;display:flex;align-items:center;justify-content:center;font-family:var(--cond);font-weight:800;font-size:30px}
+.lmhud .hl.unknown{border-color:#F5B301}
+.lmcar{width:44px;height:44px;margin:-22px 0 0 -22px;transition:transform .4s linear}
+.lmhz{font-size:22px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}
+.leaflet-container .leaflet-control-attribution{background:rgba(8,22,54,.7);color:#9fb0cc;font-size:10px}.leaflet-control-attribution a{color:#c9d6ee}
 </style>
 </head>
 <body>
@@ -415,6 +435,10 @@ header::after{content:'';position:absolute;left:-8%;right:-8%;bottom:-9px;height
       <div class="mini num"><span><b id="sDist">0.0</b>km</span><span><b id="sMax">0</b>max km/h</span><span><b id="sFlags">0</b>flags</span></div>
     </div>
 
+    <div class="card noprint lmap" id="liveCard" style="display:none"><div id="liveMap" aria-label="Live map"></div>
+      <button class="lmbtn" id="lmFull" aria-label="Full-screen map"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button class="lmbtn" id="lmCenter" aria-label="Follow my car"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5B301" stroke-width="2.4"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2" fill="#F5B301"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
+      <div class="lmhud"><div class="hs"><b id="lmSpd">0</b><span class="small">km/h</span></div><div class="hl unknown" id="lmLim">?</div></div></div>
     <a class="card noprint" id="apkCard" href="https://raw.githubusercontent.com/salsshaggy-creator/roadguard-android/apk/RoadGuardGH.apk" download="RoadGuardGH.apk" type="application/vnd.android.package-archive" style="display:none;text-decoration:none;color:inherit;align-items:center;gap:14px;border-color:rgba(46,224,122,.55)">
       <svg width="40" height="40" viewBox="0 0 24 24" fill="#3DDC84" style="flex:none"><path d="M17.6 9.48l1.84-3.18a.38.38 0 0 0-.66-.38l-1.86 3.22A11.4 11.4 0 0 0 12 8.2a11.4 11.4 0 0 0-4.92.94L5.22 5.92a.38.38 0 0 0-.66.38L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52ZM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Z"/></svg>
       <div style="flex:1"><b style="font-family:var(--cond);font-size:19px">Get the free Android app</b><div class="note" style="margin:2px 0 0">Keeps recording with the screen off. Tap to download (14 MB), then tap <b>Open</b> → <b>Install</b>.<br><b>Stuck on “Downloading”?</b> Open <b>roadguard-gh.web.app</b> in the <b>Chrome</b> app itself (not from WhatsApp or a QR scanner) and tap here again.</div></div><span style="font-size:22px">⬇</span></a>
@@ -504,6 +528,7 @@ header::after{content:'';position:absolute;left:-8%;right:-8%;bottom:-9px;height
     <h2>Settings</h2>
     <div class="card">
       <div class="set"><div class="t"><b>Voice alerts</b><span>Speaks the limit and your speed when you go over it</span></div><button class="tog on" id="togVoice" aria-label="Voice alerts"></button></div>
+      <div class="set"><div class="t"><b>🗺️ Live map while driving</b><span>Shows your car on the map with drivers’ reports (cameras, police, potholes…). Uses a little extra data for the map pictures.</span></div><button class="tog on" id="togMap" aria-label="Live map"></button></div>
       <div class="set autoNative"><div class="t"><b>Ask with the car’s buttons</b><span>During a journey, with the car on <b>Bluetooth audio</b> and no music playing, press <b>play</b> or <b>∧ / ∨ (next track) twice quickly</b>, then ask. On some cars the steering-wheel <b>voice button</b> works too: if your phone asks which app to use, choose RoadGuard GH. While music is playing, the music app keeps these buttons, so use 👋 Wave to ask or the 🎤 button.</span></div><button class="tog" id="togCarBtn" aria-label="Ask with the car's play button"></button></div>
       <div class="set autoNative"><div class="t"><b>👋 Wave to ask</b><span>During a journey, <b>wave your hand twice</b> over the top of the phone (near the earpiece), then ask. Works with music playing and in any car. The phone must be in a holder you can reach over.</span></div><button class="tog" id="togWave" aria-label="Wave to ask"></button></div>
       <div class="set" style="display:block"><div class="t"><b>Match my car's speedometer</b><span>Car speedometers are made to read a little high. Drive at a steady speed and compare: when your car shows <b>50</b>, what does RoadGuard show? The Drive screen and voice will then show speed like your car. Reports always keep the true GPS speed.</span></div>
@@ -562,6 +587,7 @@ header::after{content:'';position:absolute;left:-8%;right:-8%;bottom:-9px;height
       <details class="faq"><summary>Can RoadGuard start by itself when I drive?</summary><p>Yes. In <b>Settings → Auto-start</b>: <b>Start by itself when I’m moving</b> begins recording when RoadGuard is open and you go faster than 15 km/h. In the Android app, <b>Ask me when I start driving</b> sends a notification even when RoadGuard is closed; tap it to start. You can also choose <b>your car’s Bluetooth</b>, so RoadGuard reacts whenever your phone connects to your car. Android doesn’t let any app start recording your location from fully closed without you knowing, so that last step is one tap. Journeys that start by themselves can also end by themselves after 8 minutes parked. Android doesn’t let any app start recording by itself while it is closed, so in that case you tap the alert once. Under Auto-start, <b>Is everything ready?</b> shows anything that could stop the alert, and <b>Send a test alert</b> lets you check it works. On Tecno, Infinix, itel and Samsung phones, set RoadGuard’s battery to <b>Unrestricted</b>.</p></details>
       <details class="faq"><summary>I’m a passenger. How do I use RoadGuard?</summary><p>Open RoadGuard and tap <b>Start Journey</b> when you get into the trotro, taxi, Bolt or bus. You’ll see how fast the vehicle is going and the speed limit. If the driver goes too fast, you’ll know. Please don’t argue with a driver while the vehicle is moving: stay safe, and report it later if you need to.</p></details>
       <details class="faq"><summary>Can I ask RoadGuard questions while I drive?</summary><p>Yes. During a journey, ask out loud, for example: <i>“Where are we?”</i>, <i>“How fast am I going?”</i>, <i>“What’s the speed limit?”</i>, <i>“What’s the next speed limit?”</i>, <i>“Any camera ahead?”</i>, <i>“Police barrier?”</i>, <i>“Anything ahead?”</i>, <i>“How far have we driven?”</i> or <i>“How many times did I overspeed?”</i>. You don't need exact words: RoadGuard listens for key words, so just “camera?” or “MTT ahead?” works. It answers in its own voice from your GPS, the map and drivers’ reports. Cameras and police are always <b>reported by drivers</b>, and RoadGuard tells you how long ago a report was confirmed. Understanding your voice needs an internet connection.</p><p><b>Three ways to start:</b> tap <b>🎤 Ask RoadGuard</b> on the Drive screen; or turn on <b>👋 Wave to ask</b> in Settings and wave twice over the top of the phone; or turn on <b>Ask with the car’s buttons</b> and press play or <b>∧ / ∨ twice quickly</b> on the steering wheel (car on Bluetooth audio, no music playing). The first time, allow the microphone.</p></details>
+      <details class="faq"><summary>What is the live map on the Drive screen?</summary><p>During a journey, a map under the speedometer shows your car as a gold arrow pointing the way you’re going, the road you’ve driven, and drivers’ reports nearby: 📷 cameras, 🚓 police, 🕳️ potholes, 💥 accidents and more. Tap a marker to see how long ago it was confirmed. Tap ⛶ for a full-screen map with your speed and the limit on top, and ✕ to go back. If you move the map with your finger, tap the gold target to follow your car again. The map uses a little extra data for the map pictures; you can turn it off in Settings → Live map while driving. Turn-by-turn directions aren’t included yet.</p></details>
       <details class="faq"><summary>How can I ask without touching the phone?</summary><p><b>👋 Wave to ask</b> (Settings): during a journey, wave your hand twice over the top of the phone, near the earpiece, then ask. It works with music playing and in any car; the phone must be in a holder you can reach over. It ignores the phone being covered for long (pocket, face down) and never listens during a call.</p><p><b>Car buttons</b> (Settings → Ask with the car’s buttons): with the car on Bluetooth audio, press play or ∧ / ∨ (next track) twice quickly. While music is playing, the music app keeps those buttons, so use the wave instead. On some cars the steering-wheel voice button also works (choose RoadGuard GH if the phone asks which app); on others, such as some imported Hyundai and Kia models, that button belongs to the car’s own voice system and can’t reach the phone.</p></details>
       <details class="faq"><summary>RoadGuard said “Speed limit not available here”. Why?</summary><p>For about a minute it had no speed limit for the road you were on, usually because the map for that area was still downloading on a weak connection, or the road isn't on the map. RoadGuard keeps using the last limit for a while first, then tells you so that silence isn't mistaken for “all fine”. Watch the road signs until it announces the limit again.</p></details>
       <details class="faq"><summary>Does RoadGuard warn me about cameras, police and potholes?</summary><p>Yes. RoadGuard warns you by voice before reported <b>speed cameras, police barriers, potholes, speed bumps, accidents, broken-down vehicles, flooded roads and road works</b>, for example “Pothole ahead. Slow down.” Reports come from RoadGuard drivers: while recording, signed-in drivers tap <b>Report a hazard</b>. To keep reports true, a new report is only warned once <b>a second driver confirms it</b>. After you pass a reported spot, RoadGuard may ask “Still there?”: tap Yes or Gone. Reports are shared without your name and clear themselves after a while (a police barrier after 3 hours, an accident after 2 hours, a pothole after 30 days). TraffiTech cameras can also be mobile, so always keep to the limit.</p></details>
@@ -607,7 +633,7 @@ header::after{content:'';position:absolute;left:-8%;right:-8%;bottom:-9px;height
     </div>
     <div class="card">
       <h3>About this test version</h3>
-      <p class="note" style="margin:0">ROADGUARD GH field test 1.6.0. Journeys are stored only on this phone. Speed limits are set automatically from your GPS position using OpenStreetMap: a posted limit where one is mapped, otherwise an estimate from Ghana's general limits (30 near schools, markets and hospitals; 50 on any local or neighbourhood road without a sign, and on main roads in built-up areas; 90 on main roads outside towns; 100 on motorways). Map data for roads you drive is saved on the phone, so repeat routes work even with weak internet. Limits can't be edited by hand.<br><br>RoadGuard records your speed with your phone's GPS. It is not a calibrated police instrument, and its reports support a contest rather than prove one.</p>
+      <p class="note" style="margin:0">ROADGUARD GH field test 1.6.1. Journeys are stored only on this phone. Speed limits are set automatically from your GPS position using OpenStreetMap: a posted limit where one is mapped, otherwise an estimate from Ghana's general limits (30 near schools, markets and hospitals; 50 on any local or neighbourhood road without a sign, and on main roads in built-up areas; 90 on main roads outside towns; 100 on motorways). Map data for roads you drive is saved on the phone, so repeat routes work even with weak internet. Limits can't be edited by hand.<br><br>RoadGuard records your speed with your phone's GPS. It is not a calibrated police instrument, and its reports support a contest rather than prove one.</p>
     </div>
   </section>
 </main>
@@ -1778,6 +1804,85 @@ function voiceFor(p, place, ahead, rname) {
   if (st !== "grey") V.st = st;
   V.atLim = atLim;
 }
+const LM = { map: null, car: null, trail: null, follow: true, hz: /* @__PURE__ */ new Map(), last: 0, on: true, pts: [] };
+try {
+  LM.on = localStorage.getItem("rg_map") !== "0";
+} catch (e) {
+}
+function lmInit() {
+  if (LM.map || typeof L === "undefined") return !!LM.map;
+  LM.map = L.map("liveMap", { zoomControl: false, attributionControl: true, preferCanvas: true }).setView([5.6037, -0.187], 16);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, className: "lmtiles", attribution: "© OpenStreetMap" }).addTo(LM.map);
+  const ic = L.divIcon({ className: "", html: '<svg class="lmcar" id="lmCarSvg" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="rgba(245,179,1,.18)"/><path d="M22 6 L33 34 L22 28 L11 34 Z" fill="#F5B301" stroke="#1A1300" stroke-width="2" stroke-linejoin="round"/></svg>', iconSize: [0, 0] });
+  LM.car = L.marker([5.6037, -0.187], { icon: ic, interactive: false, keyboard: false }).addTo(LM.map);
+  LM.trail = L.polyline([], { color: "#F5B301", weight: 5, opacity: 0.85 }).addTo(LM.map);
+  LM.map.on("dragstart", () => {
+    LM.follow = false;
+    $("lmCenter").style.display = "flex";
+  });
+  return true;
+}
+function lmShow(on) {
+  const c = $("liveCard");
+  if (!c) return;
+  const vis = !!(on && LM.on && typeof L !== "undefined");
+  if (!vis && c.classList.contains("full")) $("lmFull").click();
+  c.style.display = vis ? "block" : "none";
+  if (!vis) return;
+  if (lmInit()) {
+    setTimeout(() => {
+      try {
+        LM.map.invalidateSize();
+      } catch (e) {
+      }
+    }, 60);
+  }
+}
+function lmReset() {
+  LM.pts = [];
+  LM.follow = true;
+  if (LM.trail) LM.trail.setLatLngs([]);
+  LM.hz.forEach((m) => m.remove());
+  LM.hz.clear();
+  const b = $("lmCenter");
+  if (b) b.style.display = "none";
+}
+function lmUpdate(p, hdg) {
+  var _a;
+  if (!LM.map || !LM.on || document.hidden || $("liveCard").style.display === "none") return;
+  const now = Date.now();
+  if (now - LM.last < 900) return;
+  LM.last = now;
+  const ll = [p.lat, p.lon];
+  LM.car.setLatLng(ll);
+  const svg = document.getElementById("lmCarSvg");
+  if (svg && hdg != null) svg.style.transform = `rotate(${Math.round(hdg)}deg)`;
+  LM.pts.push(ll);
+  if (LM.pts.length > 600) LM.pts.splice(0, LM.pts.length - 600);
+  LM.trail.setLatLngs(LM.pts);
+  if (LM.follow) LM.map.panTo(ll, { animate: true, duration: 0.45, easeLinearity: 1 });
+  $("lmSpd").textContent = p.spd == null ? "–" : Math.round(dispSpd(p.spd));
+  const hl = $("lmLim");
+  hl.textContent = (_a = p.lim) != null ? _a : "?";
+  hl.classList.toggle("unknown", p.lim == null);
+  const seen = /* @__PURE__ */ new Set();
+  (HZ.list || []).forEach((h) => {
+    if (!hzLive(h) || hav(p, h) > 4e3) return;
+    const id = h.id || h.lat + "," + h.lon;
+    seen.add(id);
+    if (!LM.hz.has(id)) {
+      const t = HZT[h.type] || { e: "⚠️", name: "Report" };
+      const m = L.marker([h.lat, h.lon], { icon: L.divIcon({ className: "", html: `<div class="lmhz">${t.e}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] }) }).bindPopup(`<b>${esc(t.name)}</b><br>Reported by drivers · last confirmed ${esc(sayAgo(h.at))}`).addTo(LM.map);
+      LM.hz.set(id, m);
+    }
+  });
+  LM.hz.forEach((m, id) => {
+    if (!seen.has(id)) {
+      m.remove();
+      LM.hz.delete(id);
+    }
+  });
+}
 let ASKL = null, ASK = { busy: false };
 const MIC_SVG = '<svg class="mic" aria-hidden="true" viewBox="0 0 24 24" width="26" height="26"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="#1A1300"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7" fill="none" stroke="#1A1300" stroke-width="2.2" stroke-linecap="round"/></svg>';
 const sayKm = (m) => m < 950 ? `about ${Math.max(50, Math.round(m / 50) * 50)} metres` : `about ${(Math.round(m / 100) / 10).toString().replace(/\.0$/, "")} kilometre${m >= 1050 ? "s" : ""}`;
@@ -2038,7 +2143,7 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 function newJourney(sim) {
-  return { id: "J" + Date.now(), startedAt: Date.now(), endedAt: null, simulated: !!sim, device: navigator.userAgent, app: NATIVE ? "RoadGuard GH Android 1.6.0" : "RoadGuard GH web 1.6.0", points: [], finalHash: null };
+  return { id: "J" + Date.now(), startedAt: Date.now(), endedAt: null, simulated: !!sim, device: navigator.userAgent, app: NATIVE ? "RoadGuard GH Android 1.6.1" : "RoadGuard GH web 1.6.1", points: [], finalHash: null };
 }
 function addPoint(raw) {
   var _a;
@@ -2080,6 +2185,10 @@ function addPoint(raw) {
   };
   pts.push(p);
   ASKL = { ...L2, hdg };
+  try {
+    lmUpdate(p, hdg);
+  } catch (e) {
+  }
   hashQ = hashQ.then(async () => {
     p.h = await sha256(prevHash + "|" + canon(p));
     prevHash = p.h;
@@ -2207,6 +2316,11 @@ function renderLive(p) {
   setGps(p.acc, false);
 }
 function setRecordingUI(on) {
+  try {
+    if (on) lmReset();
+    lmShow(on);
+  } catch (e) {
+  }
   try {
     if (typeof AP !== "undefined" && AP) {
       AP.setJourneyActive({ active: !!on }).catch(() => {
@@ -5742,6 +5856,42 @@ $("btnReport").onclick = () => {
   b.style.gap = "8px";
 };
 $("btnAsk").onclick = () => askListen();
+$("lmFull").onclick = () => {
+  const c = $("liveCard"), full = !c.classList.contains("full");
+  if (full) {
+    LM.home = document.createComment("map");
+    c.parentNode.insertBefore(LM.home, c);
+    document.body.appendChild(c);
+  } else if (LM.home) {
+    LM.home.parentNode.insertBefore(c, LM.home);
+    LM.home.remove();
+    LM.home = null;
+  }
+  c.classList.toggle("full", full);
+  $("lmFull").innerHTML = full ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>' : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+  setTimeout(() => {
+    try {
+      LM.map.invalidateSize();
+      if (LM.pts.length) LM.map.setView(LM.pts.at(-1), LM.map.getZoom(), { animate: false });
+    } catch (e) {
+    }
+  }, 80);
+};
+$("lmCenter").onclick = () => {
+  LM.follow = true;
+  $("lmCenter").style.display = "none";
+  if (LM.pts.length) LM.map.setView(LM.pts.at(-1), Math.max(LM.map.getZoom(), 16));
+};
+$("togMap").classList.toggle("on", LM.on);
+$("togMap").onclick = () => {
+  LM.on = !LM.on;
+  $("togMap").classList.toggle("on", LM.on);
+  try {
+    localStorage.setItem("rg_map", LM.on ? "1" : "0");
+  } catch (e) {
+  }
+  lmShow(!!(J && !J.endedAt));
+};
 $("btnLimit").onclick = () => {
   const p = J && J.points.at(-1);
   sheet("What does the sign say?", `RoadGuard shows ${p && p.lim != null ? p.lim + " km/h" : "no speed limit"} here. Tap the limit on the road sign. RoadGuard checks it, then corrects it for every driver.`, [
@@ -6335,7 +6485,7 @@ window.addEventListener("beforeunload", (e) => {
   } catch (e) {
   }
 })();
-const APP_VER = "1.6.0";
+const APP_VER = "1.6.1";
 const UPD_JSON = "https://raw.githubusercontent.com/salsshaggy-creator/roadguard-android/apk/version.json";
 const UPD_APK = "https://raw.githubusercontent.com/salsshaggy-creator/roadguard-android/apk/RoadGuardGH.apk";
 const verNum = (v) => String(v || "0").split(".").map((n) => parseInt(n, 10) || 0);
