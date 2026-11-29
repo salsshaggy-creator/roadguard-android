@@ -24,7 +24,8 @@
 })();
 if(!Array.prototype.at){Object.defineProperty(Array.prototype,'at',{configurable:true,writable:true,value:function(n){n=Math.trunc(n)||0;if(n<0)n+=this.length;return (n<0||n>=this.length)?undefined:this[n];}});}
 if(!String.prototype.at){Object.defineProperty(String.prototype,'at',{configurable:true,writable:true,value:function(n){n=Math.trunc(n)||0;if(n<0)n+=this.length;return (n<0||n>=this.length)?undefined:this.charAt(n);}});}
-</script><script src="capacitor.js"></script>
+</script>
+<script src="capacitor.js"></script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -48,6 +49,8 @@ if(!String.prototype.at){Object.defineProperty(String.prototype,'at',{configurab
 <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=Barlow+Condensed:wght@600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css" crossorigin="">
+<script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js" crossorigin=""></script>
 <style>
 :root{
   --bg:#050D22; --navy:#0A1A3D; --text:#F4F7FF; --muted:#A9B8D6; --line:rgba(90,160,255,.32);
@@ -323,7 +326,6 @@ header::after{content:'';position:absolute;left:-8%;right:-8%;bottom:-9px;height
 /* ---------- live map ---------- */
 .lmap{padding:0;overflow:hidden;position:relative;height:clamp(220px,34vh,320px)}
 #liveMap{position:absolute;inset:0;background:#0a1730}
-.lmtiles{filter:invert(1) hue-rotate(195deg) brightness(.92) contrast(.92) saturate(.55)}
 .lmbtn{position:absolute;z-index:500;width:46px;height:46px;border-radius:14px;border:1px solid rgba(140,190,255,.35);background:rgba(8,22,54,.88);color:#fff;
   display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.4)}
 #lmFull{right:10px;top:10px}#lmCenter{right:10px;top:64px;display:none}
@@ -336,8 +338,6 @@ header::after{content:'';position:absolute;left:-8%;right:-8%;bottom:-9px;height
 .lmhud .hs b{display:block;font-family:var(--cond);font-size:44px;line-height:1}
 .lmhud .hl{width:74px;height:74px;border-radius:50%;background:#fff;color:#111;border:9px solid #E3161C;display:flex;align-items:center;justify-content:center;font-family:var(--cond);font-weight:800;font-size:30px}
 .lmhud .hl.unknown{border-color:#F5B301}
-.lmcar{width:44px;height:44px;margin:-22px 0 0 -22px;transition:transform .4s linear}
-.lmhz{font-size:22px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}
 .leaflet-container .leaflet-control-attribution{background:rgba(8,22,54,.7);color:#9fb0cc;font-size:10px}.leaflet-control-attribution a{color:#c9d6ee}
 
 /* ---------- directions ---------- */
@@ -356,20 +356,35 @@ header::after{content:'';position:absolute;left:-8%;right:-8%;bottom:-9px;height
 .lmeta button{width:auto;padding:10px 16px;font-size:16px}
 .lmap.nav{height:clamp(400px,64vh,640px)}
 .lmap.full,.lmap.full.nav{height:auto}
-.lmap.full{background:#0a1a3f}.lmap.v3d{background:linear-gradient(180deg,#0a1a3f,#0d2350)}
-.lmap.nav .lmhud,.lmap.full.nav .lmhud{display:flex;flex-direction:column;left:auto;right:10px;bottom:auto;top:96px;gap:8px}
-.lmap.full.nav .lmhud{top:calc(96px + env(safe-area-inset-top))}
+.lmap.nav .lmhud,.lmap.full.nav .lmhud{display:flex;flex-direction:column;left:auto;right:10px;bottom:auto;gap:8px}
 .lmap.nav .lmhud .hs{min-width:74px;padding:6px 10px}.lmap.nav .lmhud .hs b{font-size:34px}.lmap.nav .lmhud .hl{width:64px;height:64px;font-size:26px;border-width:8px}
 .lmap.full .lmeta{bottom:calc(20px + env(safe-area-inset-bottom))}
 .lmap.full .lmsearch,.lmap.full .lmnav{top:calc(12px + env(safe-area-inset-top))}
 
-/* ---------- 3D driving view (while navigating) ---------- */
-.lmap{perspective:760px;perspective-origin:50% 30%}
-.lmap.v3d #liveMap{inset:auto;left:-45%;top:-55%;width:190%;height:190%;transform-origin:50% 50%;transition:transform .9s ease-out;border-radius:0}
-.lmap.v3d .lmfog{display:block}
-.lmfog{display:none;position:absolute;left:0;right:0;top:0;height:42%;z-index:450;pointer-events:none;background:linear-gradient(180deg,#0a1a3f 0%,rgba(10,26,63,.85) 30%,rgba(10,26,63,0) 100%)}
-.lmcar{transition:transform .6s linear}
-.lmap.v3d .lmcar{width:58px;height:58px;margin:-29px 0 0 -29px}
+
+/* ---------- 3D map (MapLibre) ---------- */
+#liveMap .maplibregl-ctrl-attrib{background:rgba(8,22,54,.7);color:#9fb0cc;font-size:10px}#liveMap .maplibregl-ctrl-attrib a{color:#c9d6ee}
+#liveMap .maplibregl-ctrl-attrib-button{filter:invert(1)}
+.lmap.lday #liveMap .maplibregl-ctrl-attrib{background:rgba(255,255,255,.75);color:#555}.lmap.lday #liveMap .maplibregl-ctrl-attrib a{color:#333}.lmap.lday #liveMap .maplibregl-ctrl-attrib-button{filter:none}
+.lmcar{width:64px;height:64px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.55))}
+.lmap.v3d .lmcar{width:84px;height:84px}
+.lmhz{font-size:24px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7));cursor:pointer}
+.lmpin{filter:drop-shadow(0 4px 4px rgba(0,0,0,.5))}
+#liveMap .maplibregl-popup-content{background:#0B1B3F;color:#fff;border:1px solid rgba(140,190,255,.35);border-radius:12px;font-size:13px;padding:9px 12px}
+#liveMap .maplibregl-popup-tip{border-top-color:#0B1B3F;border-bottom-color:#0B1B3F}
+#lmLook{right:10px;top:64px}#lmCenter{top:118px}
+.lmap.full #lmLook{top:calc(66px + env(safe-area-inset-top))}.lmap.full #lmCenter{top:calc(120px + env(safe-area-inset-top))}
+.lmap.nav .lmhud,.lmap.full.nav .lmhud{top:172px}.lmap.full.nav .lmhud{top:calc(174px + env(safe-area-inset-top))}
+.lmlooks{position:absolute;z-index:650;right:64px;top:64px;display:none;grid-template-columns:1fr 1fr;gap:6px;width:min(280px,calc(100% - 84px));background:rgba(8,22,54,.97);border:1px solid rgba(140,190,255,.35);border-radius:14px;padding:8px;box-shadow:0 8px 22px rgba(0,0,0,.5)}
+.lmap.full .lmlooks{top:calc(66px + env(safe-area-inset-top))}
+.lmlooks button{background:rgba(255,255,255,.06);border:1px solid rgba(140,190,255,.25);border-radius:10px;color:#fff;text-align:left;padding:9px 10px}
+.lmlooks button b{display:block;font-size:15px}.lmlooks button small{display:block;color:#9fb0cc;font-size:11.5px;line-height:1.25;margin-top:2px}
+.lmlooks button.on{border-color:#F5B301;background:rgba(245,179,1,.14)}.lmlooks button.on b{color:#F5B301}
+.lmfog{display:none;position:absolute;left:0;right:0;top:0;height:26%;z-index:450;pointer-events:none;background:linear-gradient(180deg,rgba(4,12,34,.55),rgba(4,12,34,0))}
+.lmap.v3d .lmfog{display:block}.lmap.lday.v3d .lmfog{background:linear-gradient(180deg,rgba(10,30,70,.12),rgba(10,30,70,0))}
+.lmap.full{background:#0a1a3f}
+.lmap.lday .lmbtn{background:rgba(11,27,63,.9)}
+
 </style>
 </head>
 <body>
@@ -469,6 +484,7 @@ header::after{content:'';position:absolute;left:-8%;right:-8%;bottom:-9px;height
     <div class="card noprint lmap" id="liveCard" style="display:none"><div id="liveMap" aria-label="Live map"></div><div class="lmfog"></div>
       <button class="lmbtn" id="lmFull" aria-label="Full-screen map"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       <button class="lmbtn" id="lmCenter" aria-label="Follow my car"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5B301" stroke-width="2.4"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2" fill="#F5B301"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
+      <button class="lmbtn" id="lmLook" aria-label="Map look: day, night or satellite"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5B301" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="m2 13 10 5 10-5M2 17.5 12 22.5l10-5" opacity=".7"/></svg></button><div class="lmlooks" id="lmLooks"></div>
       <div class="lmhud"><div class="hs"><b id="lmSpd">0</b><span class="small">km/h</span></div><div class="hl unknown" id="lmLim">?</div></div>
       <div class="lmsearch" id="lmSearch"><input id="lmQ" type="search" placeholder="Where to? e.g. Madina" autocomplete="off" enterkeyhint="search" aria-label="Search a destination"><div id="lmSug"></div></div>
       <div class="lmnav" id="lmNav"><svg class="ar" id="lmArrow" viewBox="0 0 48 48"><path d="M24 6 L36 20 H28 V42 H20 V20 H12 Z" fill="#fff"/></svg><div style="min-width:0"><div class="d" id="lmNavD">—</div><div class="t" id="lmNavT"></div></div></div>
@@ -563,7 +579,7 @@ header::after{content:'';position:absolute;left:-8%;right:-8%;bottom:-9px;height
     <h2>Settings</h2>
     <div class="card">
       <div class="set"><div class="t"><b>Voice alerts</b><span>Speaks the limit and your speed when you go over it</span></div><button class="tog on" id="togVoice" aria-label="Voice alerts"></button></div>
-      <div class="set"><div class="t"><b>🗺️ Live map while driving</b><span>Shows your car on the map with drivers’ reports (cameras, police, potholes…). Uses a little extra data for the map pictures.</span></div><button class="tog on" id="togMap" aria-label="Live map"></button></div>
+      <div class="set"><div class="t"><b>🗺️ Live map while driving</b><span>Shows your car on a 3D map with drivers’ reports (cameras, police, potholes…) and lets you get directions. Day, night and satellite looks. Uses a little extra data.</span></div><button class="tog on" id="togMap" aria-label="Live map"></button></div>
       <div class="set autoNative"><div class="t"><b>Ask with the car’s buttons</b><span>During a journey, with the car on <b>Bluetooth audio</b> and no music playing, press <b>play</b> or <b>∧ / ∨ (next track) twice quickly</b>, then ask. On some cars the steering-wheel <b>voice button</b> works too: if your phone asks which app to use, choose RoadGuard GH. While music is playing, the music app keeps these buttons, so use 👋 Wave to ask or the 🎤 button.</span></div><button class="tog" id="togCarBtn" aria-label="Ask with the car's play button"></button></div>
       <div class="set autoNative"><div class="t"><b>👋 Wave to ask</b><span>During a journey, <b>wave your hand twice</b> over the top of the phone (near the earpiece), then ask. Works with music playing and in any car. The phone must be in a holder you can reach over.</span></div><button class="tog" id="togWave" aria-label="Wave to ask"></button></div>
       <div class="set" style="display:block"><div class="t"><b>Match my car's speedometer</b><span>Car speedometers are made to read a little high. Drive at a steady speed and compare: when your car shows <b>50</b>, what does RoadGuard show? The Drive screen and voice will then show speed like your car. Reports always keep the true GPS speed.</span></div>
@@ -622,7 +638,8 @@ header::after{content:'';position:absolute;left:-8%;right:-8%;bottom:-9px;height
       <details class="faq"><summary>Can RoadGuard start by itself when I drive?</summary><p>Yes. In <b>Settings → Auto-start</b>: <b>Start by itself when I’m moving</b> begins recording when RoadGuard is open and you go faster than 15 km/h. In the Android app, <b>Ask me when I start driving</b> sends a notification even when RoadGuard is closed; tap it to start. You can also choose <b>your car’s Bluetooth</b>, so RoadGuard reacts whenever your phone connects to your car. Android doesn’t let any app start recording your location from fully closed without you knowing, so that last step is one tap. Journeys that start by themselves can also end by themselves after 8 minutes parked. Android doesn’t let any app start recording by itself while it is closed, so in that case you tap the alert once. Under Auto-start, <b>Is everything ready?</b> shows anything that could stop the alert, and <b>Send a test alert</b> lets you check it works. On Tecno, Infinix, itel and Samsung phones, set RoadGuard’s battery to <b>Unrestricted</b>.</p></details>
       <details class="faq"><summary>I’m a passenger. How do I use RoadGuard?</summary><p>Open RoadGuard and tap <b>Start Journey</b> when you get into the trotro, taxi, Bolt or bus. You’ll see how fast the vehicle is going and the speed limit. If the driver goes too fast, you’ll know. Please don’t argue with a driver while the vehicle is moving: stay safe, and report it later if you need to.</p></details>
       <details class="faq"><summary>Can I ask RoadGuard questions while I drive?</summary><p>Yes. During a journey, ask out loud, for example: <i>“Where are we?”</i>, <i>“How fast am I going?”</i>, <i>“What’s the speed limit?”</i>, <i>“What’s the next speed limit?”</i>, <i>“Any camera ahead?”</i>, <i>“Police barrier?”</i>, <i>“Anything ahead?”</i>, <i>“How far have we driven?”</i> or <i>“How many times did I overspeed?”</i>. You don't need exact words: RoadGuard listens for key words, so just “camera?” or “MTT ahead?” works. It answers in its own voice from your GPS, the map and drivers’ reports. Cameras and police are always <b>reported by drivers</b>, and RoadGuard tells you how long ago a report was confirmed. Understanding your voice needs an internet connection.</p><p><b>Three ways to start:</b> tap <b>🎤 Ask RoadGuard</b> on the Drive screen; or turn on <b>👋 Wave to ask</b> in Settings and wave twice over the top of the phone; or turn on <b>Ask with the car’s buttons</b> and press play or <b>∧ / ∨ twice quickly</b> on the steering wheel (car on Bluetooth audio, no music playing). The first time, allow the microphone.</p></details>
-      <details class="faq"><summary>How do I get directions to a place?</summary><p>On the Drive screen, type where you want to go in the <b>Where to?</b> box on the map (for example “Madina” or “Accra Mall”) and pick it from the list. RoadGuard shows the route in blue with the time, distance and arrival time. Tap <b>Start</b>: a journey starts if one isn’t running, and the map opens full-screen in a tilted driving view that turns with you. The green banner shows the next turn, and RoadGuard says it in advance (“In about 300 metres, turn left on Legon Road”) and again at the turn. Your speed and the speed limit stay on screen and all the usual warnings keep working. If you leave the route, RoadGuard finds a new one. Tap <b>✕ End</b> to stop the directions; your journey keeps recording. Search and directions need an internet connection.</p></details>
+      <details class="faq"><summary>How do I get directions to a place?</summary><p>On the Drive screen, type where you want to go in the <b>Where to?</b> box on the map (for example “Madina” or “Accra Mall”) and pick it from the list. RoadGuard shows the route in blue with the time, distance and arrival time. Tap <b>Start</b>: a journey starts if one isn’t running, and the map opens full-screen in a 3D driving view that tilts and turns with you, with buildings standing up where they are mapped. The green banner shows the next turn, and RoadGuard says it in advance (“In about 300 metres, turn left on Legon Road”) and again at the turn. Your speed and the speed limit stay on screen and all the usual warnings keep working. If you leave the route, RoadGuard finds a new one. Tap <b>✕ End</b> to stop the directions; your journey keeps recording. Search and directions need an internet connection.</p></details>
+      <details class="faq"><summary>Can I change how the map looks?</summary><p>Yes. Tap the gold <b>layers</b> button on the map and pick a look. <b>Day</b> is bright and easy to read in sunshine. <b>Night</b> is dark navy with glowing roads, gentler on your eyes after dark. <b>Satellite</b> shows real aerial photos with your route on top; it uses more data. <b>Auto</b> (the normal setting) uses Day from 6am to 6pm and Night otherwise. Buildings stand up in 3D only where they are on the map, so some areas look flatter than others. The map needs an internet connection, and a phone that supports 3D graphics; almost all do.</p></details>
       <details class="faq"><summary>What is the live map on the Drive screen?</summary><p>A map under the speedometer shows your car as a gold arrow, the road you’ve driven, and drivers’ reports nearby: 📷 cameras, 🚓 police, 🕳️ potholes, 💥 accidents and more. Tap a marker to see how long ago it was confirmed. Tap ⛶ for full screen, and ✕ to go back. If you move the map with your finger, tap the gold target to follow your car again. You can turn the map off in Settings → Live map while driving.</p></details>
       <details class="faq"><summary>How can I ask without touching the phone?</summary><p><b>👋 Wave to ask</b> (Settings): during a journey, wave your hand twice over the top of the phone, near the earpiece, then ask. It works with music playing and in any car; the phone must be in a holder you can reach over. It ignores the phone being covered for long (pocket, face down) and never listens during a call.</p><p><b>Car buttons</b> (Settings → Ask with the car’s buttons): with the car on Bluetooth audio, press play or ∧ / ∨ (next track) twice quickly. While music is playing, the music app keeps those buttons, so use the wave instead. On some cars the steering-wheel voice button also works (choose RoadGuard GH if the phone asks which app); on others, such as some imported Hyundai and Kia models, that button belongs to the car’s own voice system and can’t reach the phone.</p></details>
       <details class="faq"><summary>RoadGuard said “Speed limit not available here”. Why?</summary><p>For about a minute it had no speed limit for the road you were on, usually because the map for that area was still downloading on a weak connection, or the road isn't on the map. RoadGuard keeps using the last limit for a while first, then tells you so that silence isn't mistaken for “all fine”. Watch the road signs until it announces the limit again.</p></details>
@@ -669,7 +686,7 @@ header::after{content:'';position:absolute;left:-8%;right:-8%;bottom:-9px;height
     </div>
     <div class="card">
       <h3>About this test version</h3>
-      <p class="note" style="margin:0">ROADGUARD GH field test 1.6.2. Journeys are stored only on this phone. Speed limits are set automatically from your GPS position using OpenStreetMap: a posted limit where one is mapped, otherwise an estimate from Ghana's general limits (30 near schools, markets and hospitals; 50 on any local or neighbourhood road without a sign, and on main roads in built-up areas; 90 on main roads outside towns; 100 on motorways). Map data for roads you drive is saved on the phone, so repeat routes work even with weak internet. Limits can't be edited by hand.<br><br>RoadGuard records your speed with your phone's GPS. It is not a calibrated police instrument, and its reports support a contest rather than prove one.</p>
+      <p class="note" style="margin:0">ROADGUARD GH field test 1.6.3. Journeys are stored only on this phone. Speed limits are set automatically from your GPS position using OpenStreetMap: a posted limit where one is mapped, otherwise an estimate from Ghana's general limits (30 near schools, markets and hospitals; 50 on any local or neighbourhood road without a sign, and on main roads in built-up areas; 90 on main roads outside towns; 100 on motorways). Map data for roads you drive is saved on the phone, so repeat routes work even with weak internet. Limits can't be edited by hand.<br><br>RoadGuard records your speed with your phone's GPS. It is not a calibrated police instrument, and its reports support a contest rather than prove one.</p>
     </div>
   </section>
 </main>
@@ -1840,71 +1857,272 @@ function voiceFor(p, place, ahead, rname) {
   if (st !== "grey") V.st = st;
   V.atLim = atLim;
 }
-const LM = { map: null, car: null, trail: null, follow: true, hz: /* @__PURE__ */ new Map(), last: 0, on: true, pts: [] };
+const LM = { map: null, car: null, follow: true, hz: /* @__PURE__ */ new Map(), last: 0, on: true, pts: [], look: "auto", v3d: false, brg: null, fail: false, cur: null, dm: null, gj: { route: null } };
 try {
   LM.on = localStorage.getItem("rg_map") !== "0";
+  LM.look = localStorage.getItem("rg_maplook") || "auto";
 } catch (e) {
 }
+const MLOOK = {
+  night: {
+    bg: "#0B1C44",
+    res: "#0F2556",
+    park: "#0D3B3B",
+    wood: "#0C4234",
+    water: "#0F4688",
+    wline: "#2370C8",
+    bld: "#22458C",
+    bldTop: "#5A84D8",
+    minor: "#30559A",
+    minorC: "#071330",
+    mid: "#5D8CE2",
+    midC: "#071330",
+    major: "#F5B301",
+    majorC: "#4A3300",
+    mway: "#FFC83A",
+    glow: "#F5B301",
+    label: "#E8EFFF",
+    halo: "#06112E",
+    place: "#FFFFFF",
+    sky: "#040A20",
+    horizon: "#2B5CC8",
+    fog: "#13306E",
+    route: "#2F8BFF",
+    routeHi: "#CFE6FF",
+    routeC: "#04102A",
+    trail: "#F5B301"
+  },
+  day: {
+    bg: "#F3EFE7",
+    res: "#EAE3D6",
+    park: "#C6E5AC",
+    wood: "#A9D392",
+    water: "#76BDEE",
+    wline: "#4FA2DE",
+    bld: "#D3C7B5",
+    bldTop: "#EFE7DA",
+    minor: "#FFFFFF",
+    minorC: "#C6BCAB",
+    mid: "#FFFFFF",
+    midC: "#AFA28C",
+    major: "#FFD45A",
+    majorC: "#C98D12",
+    mway: "#FFAE1F",
+    glow: null,
+    label: "#1C2431",
+    halo: "#FFFFFF",
+    place: "#0B1B3F",
+    sky: "#6FB2EE",
+    horizon: "#DCEBFA",
+    fog: "#EEF3F8",
+    route: "#1463EA",
+    routeHi: "#A9CFFF",
+    routeC: "#0A2F7A",
+    trail: "#E09B00"
+  }
+};
+const LOOKS = [["auto", "Auto", "Day or night by the time"], ["day", "Day", "Bright, for sunshine"], ["night", "Night", "Dark navy with glowing roads"], ["sat", "Satellite", "Aerial photos"]];
+const GJ0 = { type: "FeatureCollection", features: [] };
+function lmLookNow() {
+  if (LM.look !== "auto") return LM.look;
+  const h = (/* @__PURE__ */ new Date()).getHours();
+  return h >= 6 && h < 18 ? "day" : "night";
+}
+function lmStyle(look) {
+  const sat = look === "sat", C = MLOOK[sat ? "night" : look], z = (a, b) => ["interpolate", ["exponential", 1.6], ["zoom"], 10, a, 18, b];
+  const cls = (...a) => ["in", ["get", "class"], ["literal", a]], L2 = [], nm = ["coalesce", ["get", "name:latin"], ["get", "name"]];
+  L2.push({ id: "bg", type: "background", paint: { "background-color": C.bg } });
+  if (sat) L2.push({ id: "sat", type: "raster", source: "sat", paint: { "raster-saturation": 0.08, "raster-contrast": 0.06, "raster-fade-duration": 200 } });
+  else {
+    L2.push({ id: "landuse", type: "fill", source: "omt", "source-layer": "landuse", filter: cls("residential", "suburb", "neighbourhood", "commercial", "retail", "industrial", "school", "university", "hospital"), paint: { "fill-color": C.res } });
+    L2.push({ id: "landcover", type: "fill", source: "omt", "source-layer": "landcover", filter: cls("grass", "wood", "farmland", "scrub", "wetland"), paint: { "fill-color": ["match", ["get", "class"], "wood", C.wood, C.park], "fill-opacity": 0.9 } });
+    L2.push({ id: "park", type: "fill", source: "omt", "source-layer": "park", paint: { "fill-color": C.park, "fill-opacity": 0.9 } });
+    L2.push({ id: "water", type: "fill", source: "omt", "source-layer": "water", paint: { "fill-color": C.water } });
+    L2.push({ id: "waterway", type: "line", source: "omt", "source-layer": "waterway", paint: { "line-color": C.wline, "line-width": z(0.6, 5) } });
+  }
+  const R = [["minor", cls("minor", "service", "track"), 0.4, 11], ["mid", cls("secondary", "tertiary"), 0.9, 16], ["major", cls("primary", "trunk"), 1.4, 20], ["mway", cls("motorway"), 1.8, 24]];
+  if (!sat) {
+    R.forEach(([k, f, a, b]) => L2.push({ id: "rc_" + k, type: "line", source: "omt", "source-layer": "transportation", filter: f, layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": C[k + "C"] || C.majorC, "line-width": z(a + 0.8, b + 4) } }));
+    if (C.glow) L2.push({ id: "rglow", type: "line", source: "omt", "source-layer": "transportation", filter: cls("primary", "trunk", "motorway"), layout: { "line-join": "round" }, paint: { "line-color": C.glow, "line-width": z(5, 44), "line-blur": z(4, 22), "line-opacity": 0.28 } });
+    R.forEach(([k, f, a, b]) => L2.push({ id: "r_" + k, type: "line", source: "omt", "source-layer": "transportation", filter: f, layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": C[k], "line-width": z(a, b) } }));
+    L2.push({ id: "bld3d", type: "fill-extrusion", source: "omt", "source-layer": "building", minzoom: 14, paint: {
+      "fill-extrusion-color": ["interpolate", ["linear"], ["coalesce", ["get", "render_height"], 5], 0, C.bld, 25, C.bldTop],
+      "fill-extrusion-height": ["interpolate", ["linear"], ["zoom"], 14, 0, 15.2, ["coalesce", ["get", "render_height"], 5]],
+      "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0],
+      "fill-extrusion-opacity": look === "night" ? 0.9 : 0.95,
+      "fill-extrusion-vertical-gradient": true
+    } });
+  } else L2.push({ id: "r_sat", type: "line", source: "omt", "source-layer": "transportation", filter: cls("primary", "trunk", "motorway", "secondary"), paint: { "line-color": "#FFD45A", "line-width": z(0.6, 3), "line-opacity": 0.55 } });
+  L2.push({ id: "trail", type: "line", source: "trail", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": C.trail, "line-width": z(3, 9), "line-opacity": 0.8 } });
+  L2.push({ id: "rt_glow", type: "line", source: "route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": C.route, "line-width": z(10, 46), "line-blur": z(6, 22), "line-opacity": 0.5 } });
+  L2.push({ id: "rt_edge", type: "line", source: "route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": C.routeC, "line-width": z(6, 26) } });
+  L2.push({ id: "rt", type: "line", source: "route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": C.route, "line-width": z(4, 19) } });
+  L2.push({ id: "rt_hi", type: "line", source: "route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": C.routeHi, "line-width": z(1, 5), "line-opacity": 0.9 } });
+  L2.push({
+    id: "roadname",
+    type: "symbol",
+    source: "omt",
+    "source-layer": "transportation_name",
+    minzoom: 13.5,
+    filter: cls("primary", "trunk", "motorway", "secondary", "tertiary", "minor"),
+    layout: { "symbol-placement": "line", "text-field": nm, "text-font": ["Noto Sans Bold"], "text-size": ["interpolate", ["linear"], ["zoom"], 14, 11, 18, 16], "text-max-angle": 30, "symbol-spacing": 320, "text-padding": 12 },
+    paint: { "text-color": sat ? "#FFFFFF" : C.label, "text-halo-color": sat ? "rgba(0,0,0,.85)" : C.halo, "text-halo-width": 2 }
+  });
+  L2.push({
+    id: "place",
+    type: "symbol",
+    source: "omt",
+    "source-layer": "place",
+    filter: cls("city", "town", "village", "suburb", "neighbourhood", "quarter"),
+    layout: { "text-field": nm, "text-font": ["Noto Sans Bold"], "text-size": ["match", ["get", "class"], "city", 20, "town", 17, ["suburb", "quarter"], 15, 14], "text-transform": "uppercase", "text-letter-spacing": 0.06, "text-padding": 16, "text-max-width": 8 },
+    paint: { "text-color": sat ? "#FFFFFF" : C.place, "text-halo-color": sat ? "rgba(0,0,0,.85)" : C.halo, "text-halo-width": 2.2 }
+  });
+  return {
+    version: 8,
+    glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
+    sky: { "sky-color": C.sky, "horizon-color": C.horizon, "fog-color": sat ? "#1B2E52" : C.fog, "sky-horizon-blend": 0.6, "horizon-fog-blend": 0.7, "fog-ground-blend": 0.55, "atmosphere-blend": 0 },
+    sources: {
+      omt: { type: "vector", url: "https://tiles.openfreemap.org/planet" },
+      sat: { type: "raster", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 19, attribution: "Imagery © Esri, Maxar, Earthstar Geographics" },
+      route: { type: "geojson", data: LM.gj.route || GJ0 },
+      trail: { type: "geojson", data: { type: "Feature", geometry: { type: "LineString", coordinates: LM.pts.map((q) => [q[1], q[0]]) }, properties: {} } }
+    },
+    layers: L2
+  };
+}
+function lmApplyLook(force) {
+  const l = lmLookNow();
+  if (!LM.map || !force && l === LM.cur) return;
+  LM.cur = l;
+  try {
+    LM.map.setStyle(lmStyle(l), { diff: true });
+  } catch (e) {
+  }
+  const c = $("liveCard");
+  if (c) {
+    c.classList.toggle("lday", l === "day");
+    c.classList.toggle("lsat", l === "sat");
+  }
+}
 function lmInit() {
-  if (LM.map || typeof L === "undefined") return !!LM.map;
-  LM.map = L.map("liveMap", { zoomControl: false, attributionControl: true, preferCanvas: true }).setView([5.6037, -0.187], 16);
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, className: "lmtiles", attribution: "© OpenStreetMap" }).addTo(LM.map);
-  const ic = L.divIcon({ className: "", html: '<svg class="lmcar" id="lmCarSvg" viewBox="0 0 44 44"><ellipse cx="22" cy="25" rx="15" ry="13" fill="rgba(0,0,0,.35)"/><circle cx="22" cy="22" r="19" fill="rgba(245,179,1,.20)" stroke="rgba(245,179,1,.55)" stroke-width="1.5"/><path d="M22 5 L34 34 L22 27.5 L10 34 Z" fill="#F5B301" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>', iconSize: [0, 0] });
-  LM.car = L.marker([5.6037, -0.187], { icon: ic, interactive: false, keyboard: false }).addTo(LM.map);
-  LM.trail = L.polyline([], { color: "#F5B301", weight: 5, opacity: 0.85 }).addTo(LM.map);
-  LM.map.on("dragstart", () => {
+  if (LM.map) return true;
+  if (typeof maplibregl === "undefined" || LM.fail) return false;
+  try {
+    LM.cur = lmLookNow();
+    LM.map = new maplibregl.Map({
+      container: "liveMap",
+      style: lmStyle(LM.cur),
+      center: [-0.187, 5.6037],
+      zoom: 15,
+      maxPitch: 70,
+      attributionControl: { compact: true },
+      pitchWithRotate: false,
+      renderWorldCopies: false,
+      fadeDuration: 120,
+      maxTileCacheSize: 120
+    });
+  } catch (e) {
+    LM.fail = true;
+    LM.map = null;
+    return false;
+  }
+  const c = $("liveCard");
+  c.classList.toggle("lday", LM.cur === "day");
+  c.classList.toggle("lsat", LM.cur === "sat");
+  const el = document.createElement("div");
+  el.className = "lmcar";
+  el.innerHTML = '<svg viewBox="0 0 64 64" width="100%" height="100%"><defs><radialGradient id="lmg"><stop offset="0" stop-color="#F5B301" stop-opacity=".55"/><stop offset="1" stop-color="#F5B301" stop-opacity="0"/></radialGradient></defs><circle cx="32" cy="32" r="31" fill="url(#lmg)"/><circle cx="32" cy="32" r="21" fill="#0B1B3F" fill-opacity=".55" stroke="#F5B301" stroke-width="2.5"/><path d="M32 13 L45 45 L32 38 L19 45 Z" fill="#F5B301" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/></svg>';
+  LM.car = new maplibregl.Marker({ element: el, rotationAlignment: "map", pitchAlignment: "map" }).setLngLat([-0.187, 5.6037]).addTo(LM.map);
+  const off = () => {
     LM.follow = false;
     $("lmCenter").style.display = "flex";
+  };
+  LM.map.on("dragstart", off);
+  LM.map.on("wheel", off);
+  LM.map.on("webglcontextlost", () => {
+    LM.lost = true;
   });
+  LM.map.on("webglcontextrestored", () => {
+    LM.lost = false;
+    lmApplyLook(true);
+  });
+  setInterval(() => {
+    if (LM.look === "auto") lmApplyLook();
+  }, 5 * 6e4);
   return true;
 }
 function lmShow(on) {
   const c = $("liveCard");
   if (!c) return;
-  const vis = !!(LM.on && typeof L !== "undefined");
+  const vis = !!(LM.on && typeof maplibregl !== "undefined" && !LM.fail);
   if (!vis && c.classList.contains("full")) $("lmFull").click();
   c.style.display = vis ? "block" : "none";
   if (!vis) return;
   if (lmInit()) {
     setTimeout(() => {
       try {
-        LM.map.invalidateSize();
+        LM.map.resize();
       } catch (e) {
       }
     }, 60);
+  } else c.style.display = "none";
+}
+function lmTrail() {
+  try {
+    const s = LM.map && LM.map.getSource("trail");
+    if (s) s.setData({ type: "Feature", geometry: { type: "LineString", coordinates: LM.pts.map((q) => [q[1], q[0]]) }, properties: {} });
+  } catch (e) {
   }
 }
 function lmReset() {
   LM.pts = [];
   LM.follow = true;
-  if (LM.trail) LM.trail.setLatLngs([]);
+  lmTrail();
   LM.hz.forEach((m) => m.remove());
   LM.hz.clear();
   const b = $("lmCenter");
   if (b) b.style.display = "none";
 }
+function lmZoom(spd) {
+  const v = spd || 0;
+  return v > 90 ? 15.7 : v > 60 ? 16.3 : v > 30 ? 16.9 : 17.4;
+}
+function lmPad() {
+  const h = ($("liveMap") || {}).clientHeight || 600;
+  return LM.v3d ? { top: Math.round(h * 0.42), bottom: 0, left: 0, right: 0 } : { top: 0, bottom: 0, left: 0, right: 0 };
+}
 function lmUpdate(p, hdg) {
-  var _a;
+  var _a, _b;
   if (!LM.map || !LM.on || document.hidden || $("liveCard").style.display === "none") return;
   const now = Date.now();
   if (now - LM.last < 900) return;
   LM.last = now;
-  const ll = [p.lat, p.lon];
-  LM.car.setLatLng(ll);
-  const svg = document.getElementById("lmCarSvg");
-  if (svg && hdg != null) svg.style.transform = `rotate(${Math.round(hdg)}deg)`;
-  lmBearing(hdg);
-  LM.pts.push(ll);
+  const ll = [p.lon, p.lat];
+  LM.car.setLngLat(ll);
+  if (hdg != null) LM.car.setRotation(hdg);
+  LM.pts.push([p.lat, p.lon]);
   if (LM.pts.length > 600) LM.pts.splice(0, LM.pts.length - 600);
-  LM.trail.setLatLngs(LM.pts);
-  if (LM.follow) LM.map.panTo(ll, { animate: true, duration: 0.45, easeLinearity: 1, noMoveStart: true });
+  lmTrail();
+  if (LM.v3d && hdg != null) {
+    if (LM.brg == null) LM.brg = hdg;
+    else {
+      const d = (hdg - LM.brg + 540) % 360 - 180;
+      if (Math.abs(d) >= 5) LM.brg = (LM.brg + d * 0.75 + 360) % 360;
+    }
+  }
+  if (LM.follow) {
+    try {
+      LM.map.easeTo(LM.v3d ? { center: ll, bearing: (_a = LM.brg) != null ? _a : LM.map.getBearing(), pitch: 62, zoom: lmZoom(dispSpd(p.spd || 0)), padding: lmPad(), duration: 950, easing: (t) => t } : { center: ll, duration: 700, easing: (t) => t });
+    } catch (e) {
+    }
+  }
   try {
     navTick(p, hdg);
   } catch (e) {
   }
   $("lmSpd").textContent = p.spd == null ? "–" : Math.round(dispSpd(p.spd));
   const hl = $("lmLim");
-  hl.textContent = (_a = p.lim) != null ? _a : "?";
+  hl.textContent = (_b = p.lim) != null ? _b : "?";
   hl.classList.toggle("unknown", p.lim == null);
   const seen = /* @__PURE__ */ new Set();
   (HZ.list || []).forEach((h) => {
@@ -1913,7 +2131,10 @@ function lmUpdate(p, hdg) {
     seen.add(id);
     if (!LM.hz.has(id)) {
       const t = HZT[h.type] || { e: "⚠️", name: "Report" };
-      const m = L.marker([h.lat, h.lon], { icon: L.divIcon({ className: "", html: `<div class="lmhz">${t.e}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] }) }).bindPopup(`<b>${esc(t.name)}</b><br>Reported by drivers · last confirmed ${esc(sayAgo(h.at))}`).addTo(LM.map);
+      const el = document.createElement("div");
+      el.className = "lmhz";
+      el.textContent = t.e;
+      const m = new maplibregl.Marker({ element: el }).setLngLat([h.lon, h.lat]).setPopup(new maplibregl.Popup({ offset: 16, closeButton: false }).setHTML(`<b>${esc(t.name)}</b><br>Reported by drivers · last confirmed ${esc(sayAgo(h.at))}`)).addTo(LM.map);
       LM.hz.set(id, m);
     }
   });
@@ -1922,6 +2143,24 @@ function lmUpdate(p, hdg) {
       m.remove();
       LM.hz.delete(id);
     }
+  });
+}
+function lmLookMenu() {
+  const box = $("lmLooks");
+  if (box.style.display === "grid") {
+    box.style.display = "none";
+    return;
+  }
+  box.innerHTML = LOOKS.map(([k, n, d]) => `<button data-k="${k}" class="${LM.look === k ? "on" : ""}"><b>${n}</b><small>${d}</small></button>`).join("");
+  box.style.display = "grid";
+  box.querySelectorAll("button").forEach((b) => b.onclick = () => {
+    LM.look = b.dataset.k;
+    try {
+      localStorage.setItem("rg_maplook", LM.look);
+    } catch (e) {
+    }
+    box.style.display = "none";
+    lmApplyLook(true);
   });
 }
 const NAV = { on: false, pending: false, dest: null, route: null, line: null, dm: null, steps: [], i: 0, said: {}, off: 0, lastRoute: 0, dist: 0, dur: 0, pts: [], left: null };
@@ -1937,8 +2176,8 @@ function lmLocate() {
     navigator.geolocation.getCurrentPosition((pos) => {
       LM.here = { lat: pos.coords.latitude, lon: pos.coords.longitude };
       if (LM.map && !(J && J.points.length) && !NAV.route) {
-        LM.car.setLatLng([LM.here.lat, LM.here.lon]);
-        LM.map.setView([LM.here.lat, LM.here.lon], 15);
+        LM.car.setLngLat([LM.here.lon, LM.here.lat]);
+        LM.map.jumpTo({ center: [LM.here.lon, LM.here.lat], zoom: 15 });
       }
     }, () => {
     }, { enableHighAccuracy: false, timeout: 9e3, maximumAge: 12e4 });
@@ -1979,14 +2218,18 @@ async function routeFetch(a, b) {
   if (!j.routes || !j.routes.length) throw new Error("noroute");
   return j.routes[0];
 }
+function lmRouteData(gj) {
+  LM.gj.route = gj;
+  try {
+    const s = LM.map && LM.map.getSource("route");
+    if (s) s.setData(gj || GJ0);
+  } catch (e) {
+  }
+}
 function navDraw(rt) {
   const ll = rt.geometry.coordinates.map((c) => [c[1], c[0]]);
-  if (NAV.line) NAV.line.remove();
-  NAV.line = L.featureGroup([
-    L.polyline(ll, { color: "#06122e", weight: 16, opacity: 0.85, lineCap: "round", lineJoin: "round" }),
-    L.polyline(ll, { color: "#2F7BF6", weight: 10, opacity: 1, lineCap: "round", lineJoin: "round" }),
-    L.polyline(ll, { color: "#9CC5FF", weight: 3, opacity: 0.9, lineCap: "round", lineJoin: "round" })
-  ]).addTo(LM.map);
+  lmRouteData({ type: "Feature", geometry: rt.geometry, properties: {} });
+  NAV.line = true;
   NAV.steps = [];
   rt.legs.forEach((l) => l.steps.forEach((st) => NAV.steps.push(st)));
   NAV.i = 0;
@@ -1997,6 +2240,16 @@ function navDraw(rt) {
   NAV.pts = ll;
   NAV.left = null;
 }
+function navFit() {
+  if (!NAV.pts.length || !LM.map) return;
+  let a = [1e9, 1e9], b = [-1e9, -1e9];
+  NAV.pts.forEach(([la, lo]) => {
+    a = [Math.min(a[0], lo), Math.min(a[1], la)];
+    b = [Math.max(b[0], lo), Math.max(b[1], la)];
+  });
+  LM.map.resize();
+  LM.map.fitBounds([a, b], { padding: { top: 80, bottom: 110, left: 40, right: 70 }, pitch: 0, bearing: 0, duration: 800, maxZoom: 16.5 });
+}
 async function navPreview(d) {
   const from = lmHere();
   if (!from) {
@@ -2005,8 +2258,11 @@ async function navPreview(d) {
     return;
   }
   NAV.dest = d;
-  if (NAV.dm) NAV.dm.remove();
-  NAV.dm = L.marker([d.lat, d.lon], { icon: L.divIcon({ className: "", html: '<div style="font-size:30px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))">📍</div>', iconSize: [30, 30], iconAnchor: [15, 30] }) }).addTo(LM.map);
+  if (LM.dm) LM.dm.remove();
+  const el = document.createElement("div");
+  el.className = "lmpin";
+  el.innerHTML = '<svg viewBox="0 0 40 52" width="40" height="52"><path d="M20 51C20 51 37 31 37 19A17 17 0 0 0 3 19C3 31 20 51 20 51Z" fill="#E3161C" stroke="#fff" stroke-width="2.5"/><circle cx="20" cy="19" r="7" fill="#fff"/></svg>';
+  LM.dm = new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat([d.lon, d.lat]).addTo(LM.map);
   $("lmEtaTo").textContent = "To " + d.name + (d.sub ? ", " + d.sub : "");
   $("lmEtaT").textContent = "…";
   $("lmEtaD").textContent = "finding the route";
@@ -2017,18 +2273,11 @@ async function navPreview(d) {
     const rt = await routeFetch(from, d);
     navDraw(rt);
     navEta();
-    LM.follow = false;
-    setTimeout(() => {
-      try {
-        LM.map.invalidateSize();
-        LM.map.fitBounds(NAV.line.getBounds(), { padding: [50, 50] });
-      } catch (e) {
-      }
-    }, 60);
-    $("lmCenter").style.display = "flex";
-    if (NAV.on) {
-      navStepUI();
-    }
+    if (!NAV.on) {
+      LM.follow = false;
+      setTimeout(navFit, 60);
+      $("lmCenter").style.display = "flex";
+    } else navStepUI();
   } catch (e) {
     $("lmEtaT").textContent = "No route found";
     $("lmEtaD").textContent = "";
@@ -2058,40 +2307,18 @@ function navGo() {
 function lm3d(on) {
   const c = $("liveCard");
   if (!c || !LM.map) return;
-  if (c.classList.contains("v3d") === !!on) return;
+  LM.v3d = !!on;
   c.classList.toggle("v3d", !!on);
-  if (on) {
-    LM.map.dragging.disable();
-    LM.map.touchZoom.disable();
-    LM.map.doubleClickZoom.disable();
-    LM.map.scrollWheelZoom.disable();
-  } else {
-    LM.map.dragging.enable();
-    LM.map.touchZoom.enable();
-    LM.map.doubleClickZoom.enable();
-    LM.map.scrollWheelZoom.enable();
-    $("liveMap").style.transform = "";
-  }
+  LM.brg = null;
   setTimeout(() => {
     try {
-      LM.map.invalidateSize({ pan: false });
+      LM.map.resize();
       const h = lmHere();
-      if (h) LM.map.setView([h.lat, h.lon], on ? 17 : LM.map.getZoom(), { animate: false });
+      if (on) LM.map.easeTo({ center: h ? [h.lon, h.lat] : LM.map.getCenter(), pitch: 62, zoom: 17.2, padding: lmPad(), duration: 1200 });
+      else LM.map.easeTo({ pitch: 0, bearing: 0, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 800 });
     } catch (e) {
     }
-  }, 60);
-}
-function lmBearing(hdg) {
-  if (!$("liveCard").classList.contains("v3d") || hdg == null) return;
-  if (LM.brg == null) LM.brg = hdg;
-  else {
-    const d = (hdg - LM.brg + 540) % 360 - 180;
-    if (Math.abs(d) < 6) return;
-    LM.brg = (LM.brg + d * 0.7 + 360) % 360;
-  }
-  $("liveMap").style.transform = `translateY(18%) rotateX(52deg) rotateZ(${-LM.brg}deg)`;
-  const svg = document.getElementById("lmCarSvg");
-  if (svg) svg.style.transform = `rotate(${Math.round(hdg)}deg)`;
+  }, 80);
 }
 function navBegin() {
   NAV.pending = false;
@@ -2101,15 +2328,8 @@ function navBegin() {
   $("lmNav").style.display = "flex";
   LM.follow = true;
   $("lmCenter").style.display = "none";
-  try {
-    const h = lmHere();
-    if (h) LM.map.setView([h.lat, h.lon], 16);
-  } catch (e) {
-  }
-  LM.brg = null;
   if (!$("liveCard").classList.contains("full")) $("lmFull").click();
   lm3d(true);
-  $("liveMap").style.transform = "translateY(18%) rotateX(52deg)";
   sayParts(NAV.dest && NAV.dest.name ? ["nav_route_to", { tts: NAV.dest.name }] : ["nav_route_go"], true);
   navStepUI();
 }
@@ -2118,13 +2338,11 @@ function navEnd(silent) {
   NAV.on = false;
   NAV.pending = false;
   NAV.route = null;
-  if (NAV.line) {
-    NAV.line.remove();
-    NAV.line = null;
-  }
-  if (NAV.dm) {
-    NAV.dm.remove();
-    NAV.dm = null;
+  NAV.line = null;
+  lmRouteData(null);
+  if (LM.dm) {
+    LM.dm.remove();
+    LM.dm = null;
   }
   $("lmNav").style.display = "none";
   $("lmEta").style.display = "none";
@@ -2133,12 +2351,6 @@ function navEnd(silent) {
   $("liveCard").classList.remove("nav");
   LM.follow = true;
   lm3d(false);
-  setTimeout(() => {
-    try {
-      LM.map.invalidateSize();
-    } catch (e) {
-    }
-  }, 50);
 }
 const MODS = {
   "left": ["nav_turn_left", "Turn left", -90],
@@ -2488,7 +2700,7 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 function newJourney(sim) {
-  return { id: "J" + Date.now(), startedAt: Date.now(), endedAt: null, simulated: !!sim, device: navigator.userAgent, app: NATIVE ? "RoadGuard GH Android 1.6.2" : "RoadGuard GH web 1.6.2", points: [], finalHash: null };
+  return { id: "J" + Date.now(), startedAt: Date.now(), endedAt: null, simulated: !!sim, device: navigator.userAgent, app: NATIVE ? "RoadGuard GH Android 1.6.3" : "RoadGuard GH web 1.6.3", points: [], finalHash: null };
 }
 function addPoint(raw) {
   var _a;
@@ -6218,17 +6430,20 @@ $("lmFull").onclick = () => {
   $("lmFull").innerHTML = full ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>' : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
   setTimeout(() => {
     try {
-      LM.map.invalidateSize();
-      if (LM.pts.length) LM.map.setView(LM.pts.at(-1), LM.map.getZoom(), { animate: false });
+      LM.map.resize();
+      if (LM.pts.length && LM.follow) LM.map.jumpTo({ center: [LM.pts.at(-1)[1], LM.pts.at(-1)[0]], padding: lmPad() });
     } catch (e) {
     }
   }, 80);
 };
 $("lmCenter").onclick = () => {
+  var _a;
   LM.follow = true;
   $("lmCenter").style.display = "none";
-  if (LM.pts.length) LM.map.setView(LM.pts.at(-1), Math.max(LM.map.getZoom(), 16));
+  const h = lmHere();
+  if (h) LM.map.easeTo({ center: [h.lon, h.lat], zoom: Math.max(LM.map.getZoom(), LM.v3d ? 17 : 16), pitch: LM.v3d ? 62 : 0, bearing: LM.v3d ? (_a = LM.brg) != null ? _a : 0 : 0, padding: lmPad(), duration: 700 });
 };
+$("lmLook").onclick = lmLookMenu;
 $("lmQ").addEventListener("input", () => {
   clearTimeout(sugT);
   const q = $("lmQ").value.trim();
@@ -6868,7 +7083,7 @@ window.addEventListener("beforeunload", (e) => {
   } catch (e) {
   }
 })();
-const APP_VER = "1.6.2";
+const APP_VER = "1.6.3";
 const UPD_JSON = "https://raw.githubusercontent.com/salsshaggy-creator/roadguard-android/apk/version.json";
 const UPD_APK = "https://raw.githubusercontent.com/salsshaggy-creator/roadguard-android/apk/RoadGuardGH.apk";
 const verNum = (v) => String(v || "0").split(".").map((n) => parseInt(n, 10) || 0);
