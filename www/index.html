@@ -70,7 +70,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .num{font-variant-numeric:tabular-nums}
 
 /* ---------- header ---------- */
-header{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 18px 10px;position:sticky;top:0;z-index:20;
+header{display:flex;align-items:center;gap:12px;padding:calc(10px + var(--sat)) 18px 10px;position:sticky;top:0;z-index:20;
   background:linear-gradient(180deg,#0B1D45 0%,#071430 100%);border-bottom:1px solid rgba(80,150,255,.45);box-shadow:0 1px 18px rgba(40,120,255,.35)}
 .logo{width:48px;height:48px;flex:none;border-radius:12px;object-fit:cover;box-shadow:0 0 0 1.5px rgba(245,179,1,.7),0 2px 12px rgba(245,179,1,.35)}
 .brand{font-family:var(--cond);font-weight:800;font-size:24px;letter-spacing:.01em;line-height:1}
@@ -237,7 +237,7 @@ input,select{width:100%;padding:13px;border-radius:14px;border:1px solid var(--l
 /* welcome */
 #welcome{position:fixed;inset:0;z-index:90;display:none;overflow-y:auto;background:radial-gradient(900px 600px at 50% 0%,rgba(28,78,170,.6),transparent 65%),var(--bg)}
 #welcome.open{display:block}
-.wbox{max-width:460px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 22px calc(28px + env(safe-area-inset-bottom));text-align:center}
+.wbox{max-width:460px;margin:0 auto;padding:calc(28px + var(--sat)) 22px calc(28px + env(safe-area-inset-bottom));text-align:center}
 .wart{width:min(56vw,240px);aspect-ratio:1;border-radius:34px;box-shadow:0 0 0 2px rgba(245,179,1,.7),0 0 50px rgba(245,179,1,.35),0 20px 50px rgba(0,0,0,.5);animation:wpop .7s ease-out}
 @keyframes wpop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
 .wbox h1{font-family:var(--cond);font-size:34px;margin:22px 0 4px;letter-spacing:.01em}.wbox h1 span{color:var(--gold)}
@@ -296,6 +296,8 @@ input,select{width:100%;padding:13px;border-radius:14px;border:1px solid var(--l
 .faq p{margin:0 0 14px;opacity:.85;line-height:1.5;font-size:15px}
 
 /* ---------- 1.6 visual upgrade: ambient light, scenery, glossy controls (layout unchanged) ---------- */
+:root{--sat:env(safe-area-inset-top,0px)}
+html,body{overflow-x:clip}
 body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:linear-gradient(115deg,transparent 0 38%,rgba(70,140,255,.10) 42%,transparent 47%),
              linear-gradient(115deg,transparent 0 58%,rgba(70,140,255,.07) 61%,transparent 66%),
@@ -329,7 +331,7 @@ header::after{content:'';position:absolute;left:-8%;right:-8%;bottom:-9px;height
 .lmbtn{position:absolute;z-index:500;width:46px;height:46px;border-radius:14px;border:1px solid rgba(140,190,255,.35);background:rgba(8,22,54,.88);color:#fff;
   display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.4)}
 #lmFull{right:10px;top:10px}#lmCenter{right:10px;top:64px;display:none}
-.lmap.full #lmFull{top:calc(12px + env(safe-area-inset-top))}.lmap.full #lmCenter{top:calc(66px + env(safe-area-inset-top))}
+.lmap.full #lmFull{top:calc(12px + var(--sat))}.lmap.full #lmCenter{top:calc(66px + var(--sat))}
 .lmap.full .lmhud{bottom:calc(26px + env(safe-area-inset-bottom))}
 .lmap.full{position:fixed;inset:0;height:auto;z-index:26000;border-radius:0;margin:0}
 .lmhud{position:absolute;z-index:500;left:10px;bottom:22px;display:none;gap:10px;align-items:center}
@@ -359,7 +361,7 @@ header::after{content:'';position:absolute;left:-8%;right:-8%;bottom:-9px;height
 .lmap.nav .lmhud,.lmap.full.nav .lmhud{display:flex;flex-direction:column;left:auto;right:10px;bottom:auto;gap:8px}
 .lmap.nav .lmhud .hs{min-width:74px;padding:6px 10px}.lmap.nav .lmhud .hs b{font-size:34px}.lmap.nav .lmhud .hl{width:64px;height:64px;font-size:26px;border-width:8px}
 .lmap.full .lmeta{bottom:calc(20px + env(safe-area-inset-bottom))}
-.lmap.full .lmsearch,.lmap.full .lmnav{top:calc(12px + env(safe-area-inset-top))}
+.lmap.full .lmsearch,.lmap.full .lmnav{top:calc(12px + var(--sat))}
 
 
 /* ---------- 3D map (MapLibre) ---------- */
@@ -373,10 +375,10 @@ header::after{content:'';position:absolute;left:-8%;right:-8%;bottom:-9px;height
 #liveMap .maplibregl-popup-content{background:#0B1B3F;color:#fff;border:1px solid rgba(140,190,255,.35);border-radius:12px;font-size:13px;padding:9px 12px}
 #liveMap .maplibregl-popup-tip{border-top-color:#0B1B3F;border-bottom-color:#0B1B3F}
 #lmLook{right:10px;top:64px}#lmCenter{top:118px}
-.lmap.full #lmLook{top:calc(66px + env(safe-area-inset-top))}.lmap.full #lmCenter{top:calc(120px + env(safe-area-inset-top))}
-.lmap.nav .lmhud,.lmap.full.nav .lmhud{top:172px}.lmap.full.nav .lmhud{top:calc(174px + env(safe-area-inset-top))}
+.lmap.full #lmLook{top:calc(66px + var(--sat))}.lmap.full #lmCenter{top:calc(120px + var(--sat))}
+.lmap.nav .lmhud,.lmap.full.nav .lmhud{top:172px}.lmap.full.nav .lmhud{top:calc(174px + var(--sat))}
 .lmlooks{position:absolute;z-index:650;right:64px;top:64px;display:none;grid-template-columns:1fr 1fr;gap:6px;width:min(280px,calc(100% - 84px));background:rgba(8,22,54,.97);border:1px solid rgba(140,190,255,.35);border-radius:14px;padding:8px;box-shadow:0 8px 22px rgba(0,0,0,.5)}
-.lmap.full .lmlooks{top:calc(66px + env(safe-area-inset-top))}
+.lmap.full .lmlooks{top:calc(66px + var(--sat))}
 .lmlooks button{background:rgba(255,255,255,.06);border:1px solid rgba(140,190,255,.25);border-radius:10px;color:#fff;text-align:left;padding:9px 10px}
 .lmlooks button b{display:block;font-size:15px}.lmlooks button small{display:block;color:#9fb0cc;font-size:11.5px;line-height:1.25;margin-top:2px}
 .lmlooks button.on{border-color:#F5B301;background:rgba(245,179,1,.14)}.lmlooks button.on b{color:#F5B301}
@@ -686,7 +688,7 @@ header::after{content:'';position:absolute;left:-8%;right:-8%;bottom:-9px;height
     </div>
     <div class="card">
       <h3>About this test version</h3>
-      <p class="note" style="margin:0">ROADGUARD GH field test 1.6.3. Journeys are stored only on this phone. Speed limits are set automatically from your GPS position using OpenStreetMap: a posted limit where one is mapped, otherwise an estimate from Ghana's general limits (30 near schools, markets and hospitals; 50 on any local or neighbourhood road without a sign, and on main roads in built-up areas; 90 on main roads outside towns; 100 on motorways). Map data for roads you drive is saved on the phone, so repeat routes work even with weak internet. Limits can't be edited by hand.<br><br>RoadGuard records your speed with your phone's GPS. It is not a calibrated police instrument, and its reports support a contest rather than prove one.</p>
+      <p class="note" style="margin:0">ROADGUARD GH field test 1.6.4. Journeys are stored only on this phone. Speed limits are set automatically from your GPS position using OpenStreetMap: a posted limit where one is mapped, otherwise an estimate from Ghana's general limits (30 near schools, markets and hospitals; 50 on any local or neighbourhood road without a sign, and on main roads in built-up areas; 90 on main roads outside towns; 100 on motorways). Map data for roads you drive is saved on the phone, so repeat routes work even with weak internet. Limits can't be edited by hand.<br><br>RoadGuard records your speed with your phone's GPS. It is not a calibrated police instrument, and its reports support a contest rather than prove one.</p>
     </div>
   </section>
 </main>
@@ -742,6 +744,18 @@ window.addEventListener("unhandledrejection", (e) => {
   }
 });
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+(function() {
+  try {
+    if (!NATIVE || !/Android/i.test(navigator.userAgent)) return;
+    const p = document.createElement("div");
+    p.style.cssText = "position:fixed;top:0;height:0;padding-top:env(safe-area-inset-top,0px);visibility:hidden";
+    document.documentElement.appendChild(p);
+    const v = parseFloat(getComputedStyle(p).paddingTop) || 0;
+    p.remove();
+    if (v < 1) document.documentElement.style.setProperty("--sat", "32px");
+  } catch (e) {
+  }
+})();
 const capPlugin = (n) => {
   const C = window.Capacitor;
   if (C.registerPlugin) return C.registerPlugin(n);
@@ -2700,7 +2714,7 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 function newJourney(sim) {
-  return { id: "J" + Date.now(), startedAt: Date.now(), endedAt: null, simulated: !!sim, device: navigator.userAgent, app: NATIVE ? "RoadGuard GH Android 1.6.3" : "RoadGuard GH web 1.6.3", points: [], finalHash: null };
+  return { id: "J" + Date.now(), startedAt: Date.now(), endedAt: null, simulated: !!sim, device: navigator.userAgent, app: NATIVE ? "RoadGuard GH Android 1.6.4" : "RoadGuard GH web 1.6.4", points: [], finalHash: null };
 }
 function addPoint(raw) {
   var _a;
@@ -7083,7 +7097,7 @@ window.addEventListener("beforeunload", (e) => {
   } catch (e) {
   }
 })();
-const APP_VER = "1.6.3";
+const APP_VER = "1.6.4";
 const UPD_JSON = "https://raw.githubusercontent.com/salsshaggy-creator/roadguard-android/apk/version.json";
 const UPD_APK = "https://raw.githubusercontent.com/salsshaggy-creator/roadguard-android/apk/RoadGuardGH.apk";
 const verNum = (v) => String(v || "0").split(".").map((n) => parseInt(n, 10) || 0);
