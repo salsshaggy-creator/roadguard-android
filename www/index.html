@@ -485,6 +485,9 @@ header::after{content:'';position:absolute;left:-8%;right:-8%;bottom:-9px;height
       <div class="mini num"><span><b id="sDist">0.0</b>km</span><span><b id="sMax">0</b>max km/h</span><span><b id="sFlags">0</b>flags</span></div>
     </div>
 
+    <div class="ctl noprint" id="ctlIdle" style="margin-bottom:14px"><button class="btn btn-go" id="btnStart">▶ START JOURNEY</button></div>
+    <div class="ctl noprint" id="ctlRec" style="display:none;margin-bottom:14px;flex-direction:column;gap:10px"><button class="btn btn-go" id="btnAsk" style="font-size:20px;padding:16px"><svg class="mic" aria-hidden="true" viewBox="0 0 24 24" width="26" height="26"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="#1A1300"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7" fill="none" stroke="#1A1300" stroke-width="2.2" stroke-linecap="round"/></svg><span>Ask RoadGuard</span></button><button class="btn btn-stop" id="btnStop">■ END JOURNEY</button></div>
+
     <div class="card noprint lmap" id="liveCard" style="display:none"><div id="liveMap" aria-label="Live map"></div><div class="lmfog"></div>
       <button class="lmbtn" id="lmFull" aria-label="Full-screen map"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       <button class="lmbtn" id="lmCenter" aria-label="Follow my car"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5B301" stroke-width="2.4"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2" fill="#F5B301"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
@@ -501,8 +504,6 @@ header::after{content:'';position:absolute;left:-8%;right:-8%;bottom:-9px;height
       <img alt="QR code for the RoadGuard Android app" width="120" height="120" style="border-radius:10px;background:#fff;padding:6px;flex:none" src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=0&data=https%3A%2F%2Froadguard-gh.web.app%2F%3Fandroid%3D1">
       <div><b style="font-family:var(--cond);font-size:20px">Get the free Android app</b>
         <div class="note" style="margin:4px 0 0">On your Android phone, open the <b>Chrome</b> app and go to <b>roadguard-gh.web.app</b>, then tap <b>Get the free Android app</b>.<br>Scanning this code also works, but if the download freezes, use Chrome instead.</div></div></div>
-    <div class="ctl noprint" id="ctlIdle"><button class="btn btn-go" id="btnStart">▶ START JOURNEY</button></div>
-    <div class="ctl noprint" id="ctlRec" style="display:none;flex-direction:column;gap:10px"><button class="btn btn-go" id="btnAsk" style="font-size:20px;padding:16px"><svg class="mic" aria-hidden="true" viewBox="0 0 24 24" width="26" height="26"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="#1A1300"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7" fill="none" stroke="#1A1300" stroke-width="2.2" stroke-linecap="round"/></svg><span>Ask RoadGuard</span></button><button class="btn btn-stop" id="btnStop">■ END JOURNEY</button></div>
     <div id="shareSheet" class="noprint" style="display:none;position:fixed;inset:0;z-index:30000;background:rgba(2,6,20,.72);align-items:flex-end;justify-content:center">
       <div class="card" style="width:100%;max-width:560px;margin:0;border-radius:22px 22px 0 0;max-height:92vh;overflow:auto">
         <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Share my trip live</h3><button class="btn btn-ghost" id="shClose" aria-label="Close" style="width:auto;padding:6px 12px;font-size:18px">✕</button></div>
@@ -690,7 +691,7 @@ header::after{content:'';position:absolute;left:-8%;right:-8%;bottom:-9px;height
     </div>
     <div class="card">
       <h3>About this test version</h3>
-      <p class="note" style="margin:0">ROADGUARD GH field test 1.6.5. Journeys are stored only on this phone. Speed limits are set automatically from your GPS position using OpenStreetMap: a posted limit where one is mapped, otherwise an estimate from Ghana's general limits (30 near schools, markets and hospitals; 50 on any local or neighbourhood road without a sign, and on main roads in built-up areas; 90 on main roads outside towns; 100 on motorways). Map data for roads you drive is saved on the phone, so repeat routes work even with weak internet. Limits can't be edited by hand.<br><br>RoadGuard records your speed with your phone's GPS. It is not a calibrated police instrument, and its reports support a contest rather than prove one.</p>
+      <p class="note" style="margin:0">ROADGUARD GH field test 1.6.6. Journeys are stored only on this phone. Speed limits are set automatically from your GPS position using OpenStreetMap: a posted limit where one is mapped, otherwise an estimate from Ghana's general limits (30 near schools, markets and hospitals; 50 on any local or neighbourhood road without a sign, and on main roads in built-up areas; 90 on main roads outside towns; 100 on motorways). Map data for roads you drive is saved on the phone, so repeat routes work even with weak internet. Limits can't be edited by hand.<br><br>RoadGuard records your speed with your phone's GPS. It is not a calibrated police instrument, and its reports support a contest rather than prove one.</p>
     </div>
   </section>
 </main>
@@ -2785,7 +2786,7 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 function newJourney(sim) {
-  return { id: "J" + Date.now(), startedAt: Date.now(), endedAt: null, simulated: !!sim, device: navigator.userAgent, app: NATIVE ? "RoadGuard GH Android 1.6.5" : "RoadGuard GH web 1.6.5", points: [], finalHash: null };
+  return { id: "J" + Date.now(), startedAt: Date.now(), endedAt: null, simulated: !!sim, device: navigator.userAgent, app: NATIVE ? "RoadGuard GH Android 1.6.6" : "RoadGuard GH web 1.6.6", points: [], finalHash: null };
 }
 function addPoint(raw) {
   var _a;
@@ -7168,7 +7169,7 @@ window.addEventListener("beforeunload", (e) => {
   } catch (e) {
   }
 })();
-const APP_VER = "1.6.5";
+const APP_VER = "1.6.6";
 const UPD_JSON = "https://raw.githubusercontent.com/salsshaggy-creator/roadguard-android/apk/version.json";
 const UPD_APK = "https://raw.githubusercontent.com/salsshaggy-creator/roadguard-android/apk/RoadGuardGH.apk";
 const verNum = (v) => String(v || "0").split(".").map((n) => parseInt(n, 10) || 0);
